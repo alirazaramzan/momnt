@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { dashboardPathForRole } from "@/lib/auth/roles";
+import { notifyEmailVerificationNote } from "@/lib/email/notifications";
 import {
   passwordResetRequestSchema,
   signInSchema,
@@ -78,8 +79,17 @@ export async function signUp(input: unknown): Promise<AuthActionResult<SignUpFie
   }
 
   // With email confirmation on (required for Momnt), Supabase returns no
-  // session until the link is opened.
+  // session until the link is opened. Send a non-blocking verification note
+  // email and record a notification row.
   if (!data.session) {
+    if (data.user?.id) {
+      notifyEmailVerificationNote({
+        userId: data.user.id,
+        email,
+        fullName: full_name,
+        role,
+      });
+    }
     redirect("/sign-in?check=email");
   }
   redirect(dashboardPathForRole(role));
