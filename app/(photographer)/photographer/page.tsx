@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import { Card, Skeleton } from "@/components/ui";
 import { loadPhotographerBookingsAndPackages } from "@/lib/booking/queries";
 import { createClient } from "@/lib/supabase/server";
+import { loadUserVerificationBanner } from "@/lib/verification/queries";
 import {
   PhotographerDashboardClient,
   type GigItem,
@@ -39,13 +40,17 @@ async function PhotographerOverviewContent() {
     return <PhotographerDashboardClient />;
   }
 
-  const matchingGigs = await loadMatchingGigs(result.city);
+  const [matchingGigs, verificationBanner] = await Promise.all([
+    loadMatchingGigs(result.city),
+    loadUserVerificationBanner(result.verificationStatus),
+  ]);
 
   return (
     <PhotographerDashboardClient
       initialBookings={result.bookings}
       packages={result.packages}
       verificationStatus={result.verificationStatus}
+      verificationBanner={verificationBanner ?? undefined}
       matchingGigs={matchingGigs}
     />
   );

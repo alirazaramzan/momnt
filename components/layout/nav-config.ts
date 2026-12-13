@@ -12,6 +12,7 @@ export const CLIENT_NAV_ITEMS: PortalNavItem[] = [
 
 export const PHOTOGRAPHER_NAV_ITEMS: PortalNavItem[] = [
   { href: "/photographer", label: "Overview" },
+  { href: "/photographer/verification", label: "Verification" },
   { href: "/photographer/portfolio", label: "Portfolio" },
   { href: "/photographer/packages", label: "Packages" },
   { href: "/photographer/calendar", label: "Calendar" },

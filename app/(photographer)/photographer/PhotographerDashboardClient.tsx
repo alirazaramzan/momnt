@@ -32,6 +32,7 @@ import {
   formatBookingStatusLabel,
   type DbBookingStatus,
 } from "@/lib/booking/transitions";
+import type { UserVerificationBannerInfo } from "@/lib/verification/queries";
 
 // Fixture data matching concepts-1 and AGENTS.md when no database rows are passed
 export interface RequestItem {
@@ -136,6 +137,7 @@ export interface PhotographerDashboardClientProps {
   initialBookings?: EnrichedBookingItem[];
   packages?: PhotographerOptionPackage[];
   verificationStatus?: "pending" | "under_review" | "verified" | "rejected";
+  verificationBanner?: UserVerificationBannerInfo;
   matchingGigs?: GigItem[];
 }
 
@@ -143,6 +145,7 @@ export function PhotographerDashboardClient({
   initialBookings,
   packages = [],
   verificationStatus = "under_review",
+  verificationBanner,
   matchingGigs,
 }: PhotographerDashboardClientProps) {
   const router = useRouter();
@@ -310,20 +313,56 @@ export function PhotographerDashboardClient({
         aria-label="Verification status notice"
       >
         <p className="font-sans text-sm text-midnight leading-relaxed">
-          {verificationStatus === "verified"
-            ? "Verified Momnt photographer. Your calendar and packages are live for client booking requests."
-            : verificationStatus === "rejected"
-            ? "Verification requires attention. Review admin notes in your verification status."
-            : "Verification under review. You can build your profile while we check your documents."}
+          {(() => {
+            const state =
+              verificationBanner?.bannerState ??
+              (verificationStatus === "verified"
+                ? "verified"
+                : verificationStatus === "rejected"
+                ? "rejected"
+                : "under_review");
+            if (state === "verified") {
+              return "Verified Momnt photographer. Your calendar and packages are live for client booking requests.";
+            }
+            if (state === "not_submitted") {
+              return "Verification not submitted yet. Upload your CNIC and confirm your details to get listed and accept bookings.";
+            }
+            if (state === "pending") {
+              return "Verification submitted and waiting for review. You can build your profile while we check your documents.";
+            }
+            if (state === "more_info_requested") {
+              return "More information requested for your verification. Review the admin note and update your submission.";
+            }
+            if (state === "rejected") {
+              return "Verification requires attention. Review the admin note and resubmit when ready.";
+            }
+            return "Verification under review. You can build your profile while we check your documents.";
+          })()}
         </p>
-        <Button
-          variant="quiet"
-          size="sm"
-          onClick={() => setShowStatusModal(true)}
-          className="font-sans text-xs text-midnight font-medium shrink-0 self-start sm:self-auto"
-        >
-          View status
-        </Button>
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={() => setShowStatusModal(true)}
+            className="font-sans text-xs text-midnight font-medium"
+          >
+            View status
+          </Button>
+          <Link href="/photographer/verification" tabIndex={-1}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="font-sans text-xs font-medium"
+            >
+              {verificationBanner?.bannerState === "not_submitted"
+                ? "Submit verification"
+                : verificationBanner?.bannerState === "rejected" ||
+                  verificationBanner?.bannerState === "more_info_requested"
+                ? "Resubmit"
+                : "Verification"}
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Mode toggle for testing / inspection */}
@@ -672,8 +711,18 @@ export function PhotographerDashboardClient({
         <DialogContent onClose={() => setShowStatusModal(false)}>
           <DialogHeader>
             <DialogTitle>
-              {verificationStatus === "verified"
+              {verificationBanner?.bannerState === "verified" ||
+              verificationStatus === "verified"
                 ? "Verified photographer"
+                : verificationBanner?.bannerState === "not_submitted"
+                ? "Verification not submitted"
+                : verificationBanner?.bannerState === "more_info_requested"
+                ? "More information requested"
+                : verificationBanner?.bannerState === "rejected" ||
+                  verificationStatus === "rejected"
+                ? "Verification needs changes"
+                : verificationBanner?.bannerState === "pending"
+                ? "Verification pending review"
                 : "Verification under review"}
             </DialogTitle>
             <DialogDescription>
@@ -683,27 +732,83 @@ export function PhotographerDashboardClient({
 
           <div className="py-4 space-y-4 text-sm font-sans text-midnight">
             <p className="text-xs text-slate leading-relaxed">
-              {verificationStatus === "verified"
+              {verificationBanner?.bannerState === "verified" ||
+              verificationStatus === "verified"
                 ? "Your CNIC and portfolio have been verified by Momnt. Clients can book your packages directly."
-                : "Your CNIC and portfolio submissions are currently being audited by our verification team. Most reviews complete within 48 hours."}
+                : verificationBanner?.bannerState === "not_submitted"
+                ? "Submit photos of your CNIC and confirm your phone, experience, specialisations, and links to begin review."
+                : verificationBanner?.bannerState === "more_info_requested" ||
+                  verificationBanner?.bannerState === "rejected" ||
+                  verificationStatus === "rejected"
+                ? "Review the note from our curation team below, then submit updated documents or details."
+                : "Your CNIC and portfolio submissions are in the queue with our verification team. Most reviews complete within 48 hours."}
             </p>
+            {verificationBanner?.adminNote && (
+              <div className="border-l-2 border-brass pl-3 py-1.5 bg-mist/25 rounded-[2px] space-y-0.5">
+                <p className="text-xs font-semibold text-midnight">
+                  Reviewer note
+                </p>
+                <p className="text-xs text-midnight leading-relaxed">
+                  {verificationBanner.adminNote}
+                </p>
+              </div>
+            )}
             <div className="border border-[#CFCFCB] p-3 rounded-[2px] space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate">Portfolio review</span>
-                <span className="text-verified font-medium">
-                  {verificationStatus === "verified" ? "Verified" : "In review"}
+                <span className="text-slate">Verification status</span>
+                <span
+                  className={
+                    verificationStatus === "verified"
+                      ? "text-verified font-medium"
+                      : verificationBanner?.bannerState === "rejected" ||
+                        verificationStatus === "rejected"
+                      ? "text-alert font-medium"
+                      : "text-midnight font-medium"
+                  }
+                >
+                  {verificationBanner?.bannerState === "verified" ||
+                  verificationStatus === "verified"
+                    ? "Verified"
+                    : verificationBanner?.bannerState === "not_submitted"
+                    ? "Not submitted"
+                    : verificationBanner?.bannerState === "more_info_requested"
+                    ? "More info requested"
+                    : verificationBanner?.bannerState === "rejected" ||
+                      verificationStatus === "rejected"
+                    ? "Rejected"
+                    : verificationBanner?.bannerState === "pending"
+                    ? "Pending review"
+                    : "In review"}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate">Identity check</span>
-                <span className="text-verified font-medium">
-                  {verificationStatus === "verified" ? "Verified" : "In review"}
+                <span
+                  className={
+                    verificationStatus === "verified"
+                      ? "text-verified font-medium"
+                      : "text-midnight font-medium"
+                  }
+                >
+                  {verificationStatus === "verified"
+                    ? "Verified"
+                    : verificationBanner?.bannerState === "not_submitted"
+                    ? "Awaiting documents"
+                    : verificationBanner?.bannerState === "more_info_requested" ||
+                      verificationBanner?.bannerState === "rejected"
+                    ? "Needs update"
+                    : "Submitted"}
                 </span>
               </div>
             </div>
           </div>
 
           <DialogFooter>
+            <Link href="/photographer/verification" tabIndex={-1}>
+              <Button variant="secondary" size="md">
+                Open verification page
+              </Button>
+            </Link>
             <Button
               variant="primary"
               size="md"

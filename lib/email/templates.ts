@@ -407,6 +407,7 @@ export interface VerificationStatusChangedInput {
   recipientName?: string | null;
   role: UserRole;
   status: VerificationStatus;
+  decision?: "approved" | "rejected" | "more_info_requested" | null;
   adminNote?: string | null;
   portalPath?: string;
 }
@@ -418,9 +419,15 @@ export function verificationStatusChangedTemplate(
     ? `Hi ${input.recipientName.trim()},`
     : "Hello,";
 
-  const portalPath =
-    input.portalPath ??
-    (input.role === "vendor" ? "/vendor" : "/photographer");
+  const isMoreInfo = input.decision === "more_info_requested";
+  const defaultPath =
+    input.role === "vendor"
+      ? "/vendor"
+      : input.status === "verified"
+      ? "/photographer"
+      : "/photographer/verification";
+
+  const portalPath = input.portalPath ?? defaultPath;
   const portalUrl = buildAbsoluteUrl(portalPath);
 
   const statusMeta: Record<
@@ -468,7 +475,16 @@ export function verificationStatusChangedTemplate(
     },
   };
 
-  const meta = statusMeta[input.status];
+  const meta = isMoreInfo
+    ? {
+        label: "More info requested",
+        tone: "neutral" as const,
+        subject: "More information needed for your Momnt verification",
+        heading: "More information needed for your verification",
+        intro: `${greeting} our curation team reviewed your verification request and needs a few updates before approving your profile. Read the reviewer note below, update your documents or details, and resubmit.`,
+        ctaLabel: "Update verification submission",
+      }
+    : statusMeta[input.status];
 
   const html = renderEmailLayout({
     eyebrow: "Verification update",
