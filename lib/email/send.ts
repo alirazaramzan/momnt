@@ -136,7 +136,7 @@ export async function insertNotification(
       .insert({
         user_id: input.userId,
         type: input.type,
-        payload: input.payload as Json,
+        payload: input.payload,
       })
       .select("id")
       .single();

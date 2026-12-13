@@ -254,6 +254,7 @@ export interface VerificationStatusChangedParams {
   userId: string;
   role: UserRole;
   status: VerificationStatus;
+  decision?: "approved" | "rejected" | "more_info_requested" | null;
   adminNote?: string | null;
   email?: string | null;
   fullName?: string | null;
@@ -270,14 +271,22 @@ export async function sendVerificationStatusChanged(
   const recipientEmail = params.email?.trim() || contact.email;
   const recipientName = params.fullName?.trim() || contact.fullName;
 
+  const isMoreInfo = params.decision === "more_info_requested";
+  const portalHref =
+    params.role === "vendor"
+      ? "/vendor"
+      : params.status === "verified"
+      ? "/photographer"
+      : "/photographer/verification";
+
   const rendered = verificationStatusChangedTemplate({
     recipientName,
     role: params.role,
     status: params.status,
+    decision: params.decision,
     adminNote: params.adminNote,
+    portalPath: portalHref,
   });
-
-  const portalHref = params.role === "vendor" ? "/vendor" : "/photographer";
 
   return sendEmailAndRecordNotification({
     userId: params.userId,
@@ -288,11 +297,14 @@ export async function sendVerificationStatusChanged(
     text: rendered.text,
     payload: {
       status: params.status,
+      decision: params.decision ?? null,
       role: params.role,
       admin_note: params.adminNote ?? null,
       title:
         params.status === "verified"
           ? "Verification approved"
+          : isMoreInfo
+          ? "More information requested"
           : params.status === "rejected"
           ? "Verification needs changes"
           : params.status === "under_review"
