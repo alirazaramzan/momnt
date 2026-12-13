@@ -8,11 +8,17 @@ import {
   type BookingActorRole,
   type DbBookingStatus,
 } from "@/lib/booking/transitions";
+import {
+  notifyBookingDecision,
+  notifyBookingRequestReceived,
+} from "@/lib/email/notifications";
 import { createClient } from "@/lib/supabase/server";
 import { toFieldErrors } from "@/lib/validators/auth";
 import {
   acceptBookingProposalSchema,
   createBookingRequestSchema,
+  formatIsoDateHuman,
+  formatSqlTimeHuman,
   proposeBookingChangeSchema,
   setAvailabilityBatchSchema,
   setAvailabilityDateSchema,
@@ -232,7 +238,7 @@ export async function submitBookingRequest(
 
   const { data: viewerProfile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, full_name")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -382,6 +388,22 @@ export async function submitBookingRequest(
 
   revalidateBookingAndCalendarPaths(data.photographer_id);
 
+  // Non-blocking notification + email to the photographer (never breaks a booking)
+  notifyBookingRequestReceived({
+    bookingId: inserted.id,
+    photographerId: data.photographer_id,
+    clientId: user.id,
+    clientName: viewerProfile.full_name,
+    eventType: inserted.event_type,
+    eventDate: formatIsoDateHuman(inserted.event_date, "long"),
+    startTime: formatSqlTimeHuman(inserted.start_time ?? data.start_time),
+    location: inserted.location,
+    packageName: pkgRow.name,
+    pricePkr: inserted.price ?? serverPrice,
+    depositPkr: inserted.deposit_amount ?? serverDeposit,
+    requirements: inserted.requirements,
+  });
+
   return {
     ok: true,
     booking: {
@@ -456,7 +478,7 @@ export async function transitionBookingStatus(
   const { data: booking, error: fetchError } = await supabase
     .from("bookings")
     .select(
-      "id, client_id, photographer_id, event_date, event_type, status, proposal_note"
+      "id, client_id, photographer_id, package_id, event_date, event_type, location, price, deposit_amount, status, proposal_note"
     )
     .eq("id", booking_id)
     .maybeSingle();
@@ -551,6 +573,27 @@ export async function transitionBookingStatus(
   }
 
   revalidateBookingAndCalendarPaths(booking.photographer_id);
+
+  // Non-blocking notification + email to the client when photographer accepts or declines
+  if (
+    (next_status === "accepted" || next_status === "rejected") &&
+    booking.client_id &&
+    booking.photographer_id
+  ) {
+    notifyBookingDecision({
+      bookingId: booking.id,
+      decision: next_status,
+      clientId: booking.client_id,
+      photographerId: booking.photographer_id,
+      eventType: booking.event_type,
+      eventDate: formatIsoDateHuman(booking.event_date, "long"),
+      location: booking.location,
+      packageId: booking.package_id,
+      pricePkr: booking.price,
+      depositPkr: booking.deposit_amount,
+      note: note ?? booking.proposal_note,
+    });
+  }
 
   const label = formatBookingStatusLabel(next_status);
   const message =
