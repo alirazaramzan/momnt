@@ -563,7 +563,14 @@ export function PhotographerDashboardClient({
                     </div>
                   </div>
 
-                  <Link href="/gigs/new" tabIndex={-1}>
+                  <Link
+                    href={
+                      gig.id.startsWith("gig-")
+                        ? "/photographer/gigs"
+                        : `/photographer/gigs/${gig.id}`
+                    }
+                    tabIndex={-1}
+                  >
                     <Button
                       variant="quiet"
                       size="sm"

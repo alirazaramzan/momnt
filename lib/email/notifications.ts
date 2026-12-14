@@ -3,6 +3,7 @@ import "server-only";
 import {
   resolveUserContact,
   runNonBlocking,
+  sendEmail,
   sendEmailAndRecordNotification,
   type SendAndNotifyResult,
 } from "@/lib/email/send";
@@ -10,6 +11,9 @@ import {
   bookingDecisionTemplate,
   bookingRequestReceivedTemplate,
   emailVerificationNoteTemplate,
+  gigAwardOutcomeTemplate,
+  gigBidReceivedTemplate,
+  gigOwnerMessageTemplate,
   verificationStatusChangedTemplate,
   type UserRole,
   type VerificationStatus,
@@ -324,4 +328,193 @@ export function notifyVerificationStatusChanged(
   params: VerificationStatusChangedParams
 ): void {
   runNonBlocking(() => sendVerificationStatusChanged(params));
+}
+
+// ---------------------------------------------------------------------------
+// 5. New gig bid received (to gig owner)
+// ---------------------------------------------------------------------------
+
+export interface GigBidReceivedParams {
+  gigId: string;
+  bidId: string;
+  clientId: string;
+  photographerId: string;
+  photographerName?: string | null;
+  gigTitle: string;
+  eventType: string;
+  eventDate: string;
+  city: string;
+  pricePkr: number;
+  message?: string | null;
+}
+
+export async function sendGigBidReceived(
+  params: GigBidReceivedParams
+): Promise<SendAndNotifyResult> {
+  const [clientContact, photographerContact] = await Promise.all([
+    resolveUserContact(params.clientId),
+    params.photographerName
+      ? Promise.resolve({ email: null, fullName: params.photographerName })
+      : resolveUserContact(params.photographerId),
+  ]);
+
+  const photographerName =
+    photographerContact.fullName?.trim() || "A verified photographer";
+
+  const rendered = gigBidReceivedTemplate({
+    clientName: clientContact.fullName,
+    photographerName,
+    gigId: params.gigId,
+    gigTitle: params.gigTitle,
+    eventType: params.eventType,
+    eventDate: params.eventDate,
+    city: params.city,
+    pricePkr: params.pricePkr,
+    message: params.message,
+  });
+
+  return sendEmailAndRecordNotification({
+    userId: params.clientId,
+    to: clientContact.email,
+    type: "gig_bid_received",
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    payload: {
+      gig_id: params.gigId,
+      bid_id: params.bidId,
+      photographer_id: params.photographerId,
+      photographer_name: photographerName,
+      price_pkr: params.pricePkr,
+      title: `New bid on ${params.gigTitle}`,
+      message: `${photographerName} bid PKR ${Math.round(params.pricePkr).toLocaleString("en-PK")}.`,
+      href: `/client/gigs/${params.gigId}`,
+    },
+  });
+}
+
+export function notifyGigBidReceived(params: GigBidReceivedParams): void {
+  runNonBlocking(() => sendGigBidReceived(params));
+}
+
+// ---------------------------------------------------------------------------
+// 6. Gig awarded / rejected emails (notifications already inserted in SQL tx)
+// ---------------------------------------------------------------------------
+
+export interface GigAwardEmailsParams {
+  gigId: string;
+  gigTitle: string;
+  eventType: string;
+  eventDate: string;
+  city: string;
+  clientId: string;
+  clientName?: string | null;
+  winningPhotographerId: string;
+  rejectedPhotographerIds: string[];
+  pricePkr: number;
+  depositPkr: number;
+}
+
+export async function sendGigAwardEmails(
+  params: GigAwardEmailsParams
+): Promise<void> {
+  const clientContact = params.clientName
+    ? { email: null, fullName: params.clientName }
+    : await resolveUserContact(params.clientId);
+  const clientName = clientContact.fullName?.trim() || "A Momnt client";
+
+  const allRecipients = [
+    { photographerId: params.winningPhotographerId, outcome: "awarded" as const },
+    ...params.rejectedPhotographerIds.map((photographerId) => ({
+      photographerId,
+      outcome: "rejected" as const,
+    })),
+  ];
+
+  await Promise.allSettled(
+    allRecipients.map(async ({ photographerId, outcome }) => {
+      const contact = await resolveUserContact(photographerId);
+      if (!contact.email) return;
+
+      const rendered = gigAwardOutcomeTemplate({
+        outcome,
+        photographerName: contact.fullName,
+        clientName,
+        gigTitle: params.gigTitle,
+        eventType: params.eventType,
+        eventDate: params.eventDate,
+        city: params.city,
+        pricePkr: outcome === "awarded" ? params.pricePkr : null,
+        depositPkr: outcome === "awarded" ? params.depositPkr : null,
+      });
+
+      await sendEmail({
+        to: contact.email,
+        subject: rendered.subject,
+        html: rendered.html,
+        text: rendered.text,
+      });
+    })
+  );
+}
+
+export function notifyGigAwardEmails(params: GigAwardEmailsParams): void {
+  runNonBlocking(() => sendGigAwardEmails(params));
+}
+
+// ---------------------------------------------------------------------------
+// 7. Gig owner message to bidder (email + notification)
+// ---------------------------------------------------------------------------
+
+export interface GigOwnerMessageParams {
+  gigId: string;
+  bidId: string;
+  clientId: string;
+  photographerId: string;
+  gigTitle: string;
+  eventDate: string;
+  city: string;
+  message: string;
+}
+
+export async function sendGigOwnerMessage(
+  params: GigOwnerMessageParams
+): Promise<SendAndNotifyResult> {
+  const [clientContact, photographerContact] = await Promise.all([
+    resolveUserContact(params.clientId),
+    resolveUserContact(params.photographerId),
+  ]);
+
+  const clientName = clientContact.fullName?.trim() || "Gig owner";
+
+  const rendered = gigOwnerMessageTemplate({
+    photographerName: photographerContact.fullName,
+    clientName,
+    gigId: params.gigId,
+    gigTitle: params.gigTitle,
+    eventDate: params.eventDate,
+    city: params.city,
+    message: params.message,
+  });
+
+  return sendEmailAndRecordNotification({
+    userId: params.photographerId,
+    to: photographerContact.email,
+    replyTo: clientContact.email ?? undefined,
+    type: "gig_owner_message",
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    payload: {
+      gig_id: params.gigId,
+      bid_id: params.bidId,
+      client_id: params.clientId,
+      client_name: clientName,
+      gig_title: params.gigTitle,
+      note: params.message,
+      title: `Message from ${clientName}`,
+      message: params.message,
+      href: `/photographer/gigs/${params.gigId}`,
+    },
+  });
 }
