@@ -2,7 +2,13 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
-import { Button, Input, Select, Label } from "@/components/ui";
+import { Button, Input, Select, Label, Textarea } from "@/components/ui";
+import { createGigAction } from "@/lib/gigs/actions";
+import {
+  ALLOWED_GIG_IMAGE_TYPES,
+  MAX_GIG_REFERENCE_BYTES,
+  MAX_GIG_REFERENCE_IMAGES,
+} from "@/lib/validators/gigs";
 
 const EVENT_TYPES = [
   "Brand shoot",
@@ -57,24 +63,41 @@ const BUDGET_GUIDE_DATA: Record<
   },
 };
 
-export function GigPostingClient() {
+function addDaysIso(days: number): string {
+  const dt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export interface GigPostingClientProps {
+  signedIn?: boolean;
+  role?: string | null;
+}
+
+export function GigPostingClient({
+  signedIn = true,
+  role = "client",
+}: GigPostingClientProps) {
   // Form fields
-  const [title, setTitle] = useState("Brand shoot for a new cafe");
+  const [title, setTitle] = useState("");
   const [eventType, setEventType] = useState("Brand shoot");
   const [city, setCity] = useState("Lahore");
-  const [date, setDate] = useState("2026-11-21");
+  const [date, setDate] = useState(() => addDaysIso(14));
   const [hours, setHours] = useState("4");
   const [budgetFrom, setBudgetFrom] = useState("75000");
   const [budgetTo, setBudgetTo] = useState("160000");
-  const [bidDeadline, setBidDeadline] = useState("2026-11-18");
-  const [files, setFiles] = useState<{ name: string; size: number }[]>([
-    { name: "moodboard-warm-tones.jpg", size: 1420000 },
-  ]);
+  const [bidDeadline, setBidDeadline] = useState(() => addDaysIso(7));
+  const [description, setDescription] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
 
   // States
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [createdGigId, setCreatedGigId] = useState<string | null>(null);
+  const [uploadedCount, setUploadedCount] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -84,24 +107,52 @@ export function GigPostingClient() {
     BUDGET_GUIDE_DATA["Brand shoot"]["Lahore"];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const newFiles = Array.from(e.target.files).map((f) => ({
-        name: f.name,
-        size: f.size,
-      }));
-      setFiles((prev) => [...prev, ...newFiles]);
+    if (!e.target.files || e.target.files.length === 0) return;
+    const incoming = Array.from(e.target.files);
+    const valid: File[] = [];
+    let fileError = "";
+
+    for (const f of incoming) {
+      if (
+        !ALLOWED_GIG_IMAGE_TYPES.includes(
+          f.type as (typeof ALLOWED_GIG_IMAGE_TYPES)[number]
+        )
+      ) {
+        fileError = `"${f.name}" must be a JPEG, PNG, or WebP image.`;
+        continue;
+      }
+      if (f.size > MAX_GIG_REFERENCE_BYTES) {
+        fileError = `"${f.name}" exceeds the 5 MB per-image limit.`;
+        continue;
+      }
+      valid.push(f);
     }
+
+    setFiles((prev) => {
+      const merged = [...prev, ...valid];
+      if (merged.length > MAX_GIG_REFERENCE_IMAGES) {
+        fileError = `Attach at most ${MAX_GIG_REFERENCE_IMAGES} reference images.`;
+        return merged.slice(0, MAX_GIG_REFERENCE_IMAGES);
+      }
+      return merged;
+    });
+
+    setErrors((prev) => ({ ...prev, referenceImages: fileError }));
+    e.target.value = "";
   };
 
   const removeFile = (index: number) => {
     setFiles((prev) => prev.filter((_, i) => i !== index));
+    if (errors.referenceImages) {
+      setErrors((prev) => ({ ...prev, referenceImages: "" }));
+    }
   };
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
 
-    if (!title.trim()) {
-      nextErrors.title = "Enter a title for your gig.";
+    if (!title.trim() || title.trim().length < 3) {
+      nextErrors.title = "Enter a title for your gig (at least 3 characters).";
     }
     if (!eventType) {
       nextErrors.eventType = "Select an event type.";
@@ -115,30 +166,28 @@ export function GigPostingClient() {
     if (!hours || Number(hours) < 1) {
       nextErrors.hours = "Enter estimated shoot hours.";
     }
-    if (!budgetFrom || Number(budgetFrom) <= 0) {
-      nextErrors.budgetFrom = "Enter a starting budget.";
+    if (!budgetFrom || Number(budgetFrom) < 1000) {
+      nextErrors.budgetFrom = "Enter a starting budget of at least PKR 1,000.";
     }
-    if (!budgetTo || Number(budgetTo) <= 0) {
-      nextErrors.budgetTo = "Enter a maximum budget.";
+    if (!budgetTo || Number(budgetTo) < 1000) {
+      nextErrors.budgetTo = "Enter a maximum budget of at least PKR 1,000.";
     }
 
-    // Validation: budget from must be below budget to
     if (
       budgetFrom &&
       budgetTo &&
-      Number(budgetFrom) >= Number(budgetTo)
+      Number(budgetFrom) > Number(budgetTo)
     ) {
-      nextErrors.budgetTo = "Budget from must be below budget to.";
+      nextErrors.budgetTo = "Maximum budget must be at least the starting budget.";
     }
 
     if (!bidDeadline) {
       nextErrors.bidDeadline = "Select a deadline for bids.";
     }
 
-    // Validation: deadline must be before the event date
     if (date && bidDeadline) {
-      const eventDateObj = new Date(date);
-      const deadlineDateObj = new Date(bidDeadline);
+      const eventDateObj = new Date(`${date}T00:00:00+05:00`);
+      const deadlineDateObj = new Date(`${bidDeadline}T23:59:59+05:00`);
       if (deadlineDateObj >= eventDateObj) {
         nextErrors.bidDeadline = "Bid deadline must be before the event date.";
       }
@@ -148,35 +197,136 @@ export function GigPostingClient() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) {
       return;
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const formData = new FormData();
+      formData.set("title", title.trim());
+      formData.set("eventType", eventType);
+      formData.set("city", city);
+      formData.set("eventDate", date);
+      formData.set("hours", hours);
+      formData.set("budgetMin", budgetFrom);
+      formData.set("budgetMax", budgetTo);
+      formData.set("bidDeadline", bidDeadline);
+      formData.set("description", description.trim());
+      for (const file of files) {
+        formData.append("referenceImages", file);
+      }
+
+      const result = await createGigAction(formData);
+      if (!result.ok) {
+        if (result.fieldErrors) {
+          const mapped: Record<string, string> = {};
+          for (const [k, v] of Object.entries(result.fieldErrors)) {
+            if (!v) continue;
+            if (k === "eventDate") mapped.date = v;
+            else if (k === "budgetMin") mapped.budgetFrom = v;
+            else if (k === "budgetMax") mapped.budgetTo = v;
+            else mapped[k] = v;
+          }
+          setErrors(mapped);
+        }
+        setSubmitError(result.error);
+        return;
+      }
+
+      setCreatedGigId(result.gigId);
+      setUploadedCount(result.referenceCount);
+    } catch {
+      setSubmitError("Something went wrong while posting your gig. Try again.");
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 700);
+    }
   };
 
   const handleReset = () => {
     setTitle("");
     setEventType("Brand shoot");
     setCity("Lahore");
-    setDate("");
+    setDate(addDaysIso(14));
     setHours("4");
-    setBudgetFrom("");
-    setBudgetTo("");
-    setBidDeadline("");
+    setBudgetFrom("75000");
+    setBudgetTo("160000");
+    setBidDeadline(addDaysIso(7));
+    setDescription("");
     setFiles([]);
     setErrors({});
-    setIsSubmitted(false);
+    setSubmitError(null);
+    setCreatedGigId(null);
+    setUploadedCount(0);
   };
 
+  // Signed-out or non-client role guard
+  if (!signedIn) {
+    return (
+      <div className="max-w-[640px] mx-auto px-6 py-12 md:py-16">
+        <div className="border border-[#CFCFCB] bg-chalk p-8 rounded-[2px] space-y-5">
+          <div className="space-y-2">
+            <p className="font-sans text-xs text-slate">Gig board</p>
+            <h1 className="font-serif text-[32px] md:text-[36px] text-midnight leading-tight">
+              Sign in to post a gig
+            </h1>
+            <p className="font-sans text-base text-slate leading-relaxed">
+              Sign in with a client or agency account to post a brief and
+              receive private bids from verified photographers.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link href="/sign-in" tabIndex={-1}>
+              <Button variant="primary" size="md">
+                Sign in
+              </Button>
+            </Link>
+            <Link href="/sign-up" tabIndex={-1}>
+              <Button variant="secondary" size="md">
+                Create account
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (role !== "client" && role !== "agency") {
+    return (
+      <div className="max-w-[640px] mx-auto px-6 py-12 md:py-16">
+        <div className="border border-[#CFCFCB] bg-chalk p-8 rounded-[2px] space-y-5">
+          <div className="space-y-2">
+            <p className="font-sans text-xs text-slate">Gig board</p>
+            <h1 className="font-serif text-[32px] md:text-[36px] text-midnight leading-tight">
+              Client or agency account required
+            </h1>
+            <p className="font-sans text-base text-slate leading-relaxed">
+              Only client and agency accounts can post gigs. If you are a
+              verified photographer, browse open gigs and place a bid from your
+              portal.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href={role === "photographer" ? "/photographer/gigs" : "/gigs"}
+              tabIndex={-1}
+            >
+              <Button variant="primary" size="md">
+                {role === "photographer" ? "Open gig board" : "Back to gigs"}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Success Confirmation View
-  if (isSubmitted) {
+  if (createdGigId) {
     return (
       <div className="max-w-[640px] mx-auto px-6 py-12 md:py-16">
         <div className="border border-[#CFCFCB] bg-chalk p-8 rounded-[2px] space-y-6">
@@ -223,20 +373,26 @@ export function GigPostingClient() {
                 {bidDeadline}
               </span>
             </div>
-            {files.length > 0 && (
+            {uploadedCount > 0 && (
               <div className="flex items-center justify-between text-sm font-sans">
                 <span className="text-slate">Reference frames</span>
                 <span className="text-slate tabular-nums">
-                  {files.length} {files.length === 1 ? "image" : "images"} attached
+                  {uploadedCount} {uploadedCount === 1 ? "image" : "images"}{" "}
+                  attached
                 </span>
               </div>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link href="/gigs" tabIndex={-1}>
+            <Link href={`/client/gigs/${createdGigId}`} tabIndex={-1}>
               <Button variant="primary" size="md">
-                Browse marketplace
+                View gig & bids
+              </Button>
+            </Link>
+            <Link href="/client/gigs" tabIndex={-1}>
+              <Button variant="secondary" size="md">
+                My gigs
               </Button>
             </Link>
             <Button variant="quiet" size="md" onClick={handleReset}>
@@ -253,15 +409,24 @@ export function GigPostingClient() {
       {/* Top context header */}
       <div className="mb-8">
         <Link
-          href="/gigs"
+          href="/client/gigs"
           className="font-sans text-xs text-slate hover:text-midnight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px] transition-colors mb-2 inline-block"
         >
-          &larr; Back to gigs
+          &larr; Back to my gigs
         </Link>
         <h1 className="font-serif text-[32px] md:text-[36px] text-midnight leading-tight">
           Post a gig
         </h1>
       </div>
+
+      {submitError && (
+        <div
+          role="alert"
+          className="mb-6 border border-alert bg-chalk px-4 py-3 rounded-[2px] text-sm font-sans text-alert"
+        >
+          {submitError}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-12 items-start">
@@ -371,7 +536,7 @@ export function GigPostingClient() {
                   id="gig-hours"
                   type="number"
                   min="1"
-                  max="24"
+                  max="48"
                   value={hours}
                   onChange={(e) => {
                     setHours(e.target.value);
@@ -462,6 +627,31 @@ export function GigPostingClient() {
               )}
             </div>
 
+            {/* Brief / Description */}
+            <div>
+              <Label htmlFor="gig-description" optional>
+                Brief and requirements
+              </Label>
+              <Textarea
+                id="gig-description"
+                rows={4}
+                value={description}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  if (errors.description) {
+                    setErrors((prev) => ({ ...prev, description: "" }));
+                  }
+                }}
+                placeholder="Describe venue lighting, guest count, preferred style, and key deliverables."
+                className={errors.description ? "border-alert" : ""}
+              />
+              {errors.description && (
+                <p className="text-xs text-alert font-sans mt-1">
+                  {errors.description}
+                </p>
+              )}
+            </div>
+
             {/* Reference images - accessible dashed upload area */}
             <div>
               <Label htmlFor="reference-images-input" optional>
@@ -485,7 +675,7 @@ export function GigPostingClient() {
                   ref={fileInputRef}
                   type="file"
                   multiple
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={handleFileChange}
                   className="sr-only"
                   tabIndex={-1}
@@ -494,8 +684,8 @@ export function GigPostingClient() {
                   Click or press Enter to choose reference images
                 </p>
                 <p className="font-sans text-xs text-slate mt-1">
-                  Attach moodboards, venue snapshots, or lighting guides (up to
-                  15MB)
+                  Attach moodboards, venue snapshots, or lighting guides (JPEG,
+                  PNG, WebP, up to 5 MB each, max 10)
                 </p>
 
                 {files.length > 0 && (
@@ -505,10 +695,12 @@ export function GigPostingClient() {
                   >
                     {files.map((file, idx) => (
                       <span
-                        key={idx}
+                        key={`${file.name}-${idx}`}
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans bg-mist/50 text-midnight border border-[#CFCFCB]"
                       >
-                        <span className="truncate max-w-[200px]">{file.name}</span>
+                        <span className="truncate max-w-[200px]">
+                          {file.name}
+                        </span>
                         <button
                           type="button"
                           onClick={() => removeFile(idx)}
@@ -522,6 +714,11 @@ export function GigPostingClient() {
                   </div>
                 )}
               </div>
+              {errors.referenceImages && (
+                <p className="text-xs text-alert font-sans mt-1">
+                  {errors.referenceImages}
+                </p>
+              )}
             </div>
 
             {/* Primary Submit Button */}

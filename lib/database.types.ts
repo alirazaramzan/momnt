@@ -90,6 +90,7 @@ export type Database = {
           message: string | null
           package_id: string | null
           photographer_id: string | null
+          portfolio_image_ids: string[]
           price: number
           status: Database["public"]["Enums"]["bid_status"]
           updated_at: string
@@ -102,6 +103,7 @@ export type Database = {
           message?: string | null
           package_id?: string | null
           photographer_id?: string | null
+          portfolio_image_ids?: string[]
           price: number
           status?: Database["public"]["Enums"]["bid_status"]
           updated_at?: string
@@ -113,6 +115,7 @@ export type Database = {
           message?: string | null
           package_id?: string | null
           photographer_id?: string | null
+          portfolio_image_ids?: string[]
           price?: number
           status?: Database["public"]["Enums"]["bid_status"]
           updated_at?: string
@@ -815,10 +818,23 @@ export type Database = {
           gigs_in_progress: number
         }[]
       }
+      award_gig_bid: {
+        Args: { p_actor_id: string; p_bid_id: string; p_gig_id: string }
+        Returns: {
+          awarded_bid_id: string
+          booking_id: string
+          deposit_amount: number
+          gig_id: string
+          price: number
+          rejected_photographer_ids: string[]
+          winning_photographer_id: string
+        }[]
+      }
       current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
       }
+      expire_overdue_gigs: { Args: Record<PropertyKey, never>; Returns: number }
       get_photographers_for_compare: {
         Args: { p_ids: string[] }
         Returns: {

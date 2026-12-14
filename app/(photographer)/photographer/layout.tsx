@@ -1,6 +1,7 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { PortalLayout } from "@/components/layout";
 import { PHOTOGRAPHER_NAV_ITEMS } from "@/components/layout/nav-config";
+import { Skeleton } from "@/components/ui";
 
 export default function PhotographerLayout({
   children,
@@ -8,12 +9,21 @@ export default function PhotographerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <PortalLayout
-      portalName="Photographer"
-      portalPrefix="/photographer"
-      navItems={PHOTOGRAPHER_NAV_ITEMS}
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-chalk p-6 space-y-4" aria-busy="true">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      }
     >
-      {children}
-    </PortalLayout>
+      <PortalLayout
+        portalName="Photographer"
+        portalPrefix="/photographer"
+        navItems={PHOTOGRAPHER_NAV_ITEMS}
+      >
+        {children}
+      </PortalLayout>
+    </Suspense>
   );
 }

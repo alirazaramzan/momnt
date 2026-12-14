@@ -518,3 +518,201 @@ export function verificationStatusChangedTemplate(
 
   return { subject: meta.subject, html, text: textLines.join("\n") };
 }
+
+// ---------------------------------------------------------------------------
+// 5. New bid received (to gig owner)
+// ---------------------------------------------------------------------------
+
+export interface GigBidReceivedInput {
+  clientName?: string | null;
+  photographerName: string;
+  gigId: string;
+  gigTitle: string;
+  eventType: string;
+  eventDate: string;
+  city: string;
+  pricePkr: number;
+  message?: string | null;
+}
+
+export function gigBidReceivedTemplate(
+  input: GigBidReceivedInput
+): RenderedEmailTemplate {
+  const greeting = input.clientName?.trim()
+    ? `${input.clientName.trim()},`
+    : "Hello,";
+
+  const comparePath = `/client/gigs/${input.gigId}`;
+  const compareUrl = buildAbsoluteUrl(comparePath);
+
+  const subject = `New bid on ${input.gigTitle} from ${input.photographerName}`;
+  const intro = `${greeting} ${input.photographerName} placed a bid of ${formatPkr(input.pricePkr)} on your gig "${input.gigTitle}". Compare bids in your client portal when you are ready.`;
+
+  const html = renderEmailLayout({
+    eyebrow: "Gig board",
+    heading: `New bid from ${input.photographerName}`,
+    badge: { label: "Verified photographer", tone: "verified" },
+    intro,
+    rows: [
+      { label: "Gig", value: input.gigTitle },
+      { label: "Event & city", value: `${input.eventType}, ${input.city}` },
+      { label: "Event date", value: input.eventDate },
+      { label: "Bid amount", value: formatPkr(input.pricePkr) },
+    ],
+    note: input.message?.trim()
+      ? { label: "Photographer note", body: input.message.trim() }
+      : undefined,
+    cta: { label: "Compare bids", href: comparePath },
+  });
+
+  const textLines = [
+    `New bid from ${input.photographerName}`,
+    "",
+    intro,
+    "",
+    `Gig: ${input.gigTitle}`,
+    `Event: ${input.eventType}, ${input.city} (${input.eventDate})`,
+    `Bid amount: ${formatPkr(input.pricePkr)}`,
+  ];
+  if (input.message?.trim()) {
+    textLines.push("", `Photographer note: ${input.message.trim()}`);
+  }
+  textLines.push("", `Compare bids: ${compareUrl}`);
+
+  return { subject, html, text: textLines.join("\n") };
+}
+
+// ---------------------------------------------------------------------------
+// 6. Gig awarded / not selected (to bidders)
+// ---------------------------------------------------------------------------
+
+export interface GigAwardOutcomeInput {
+  outcome: "awarded" | "rejected";
+  photographerName?: string | null;
+  clientName: string;
+  gigTitle: string;
+  eventType: string;
+  eventDate: string;
+  city: string;
+  pricePkr?: number | null;
+  depositPkr?: number | null;
+}
+
+export function gigAwardOutcomeTemplate(
+  input: GigAwardOutcomeInput
+): RenderedEmailTemplate {
+  const greeting = input.photographerName?.trim()
+    ? `${input.photographerName.trim()},`
+    : "Hello,";
+
+  const isAwarded = input.outcome === "awarded";
+  const ctaPath = isAwarded ? "/photographer/projects" : "/photographer/gigs";
+  const ctaUrl = buildAbsoluteUrl(ctaPath);
+
+  const subject = isAwarded
+    ? `You were awarded ${input.gigTitle}`
+    : `Update on ${input.gigTitle}`;
+
+  const heading = isAwarded
+    ? `Your bid was awarded`
+    : `Another photographer was selected`;
+
+  const intro = isAwarded
+    ? `${greeting} ${input.clientName} awarded your bid for "${input.gigTitle}". A confirmed booking has been created on your calendar and the client can now submit the deposit.`
+    : `${greeting} ${input.clientName} selected another photographer for "${input.gigTitle}". Thank you for putting forward a proposal—browse open gigs to place your next bid.`;
+
+  const rows: Array<{ label: string; value: string }> = [
+    { label: "Gig", value: input.gigTitle },
+    { label: "Client", value: input.clientName },
+    { label: "Event & city", value: `${input.eventType}, ${input.city}` },
+    { label: "Event date", value: input.eventDate },
+  ];
+
+  if (isAwarded && input.pricePkr != null) {
+    rows.push({ label: "Agreed total", value: formatPkr(input.pricePkr) });
+  }
+  if (isAwarded && input.depositPkr != null) {
+    rows.push({ label: "25% deposit", value: formatPkr(input.depositPkr) });
+  }
+
+  const html = renderEmailLayout({
+    eyebrow: "Gig outcome",
+    heading,
+    badge: isAwarded
+      ? { label: "Awarded", tone: "verified" }
+      : { label: "Not selected", tone: "neutral" },
+    intro,
+    rows,
+    cta: {
+      label: isAwarded ? "Open your bookings" : "Browse open gigs",
+      href: ctaPath,
+    },
+  });
+
+  const textLines = [
+    heading,
+    "",
+    intro,
+    "",
+    `Gig: ${input.gigTitle}`,
+    `Client: ${input.clientName}`,
+    `Event: ${input.eventType}, ${input.city} (${input.eventDate})`,
+  ];
+  if (isAwarded && input.pricePkr != null) {
+    textLines.push(`Agreed total: ${formatPkr(input.pricePkr)}`);
+  }
+  textLines.push("", `${isAwarded ? "Open your bookings" : "Browse open gigs"}: ${ctaUrl}`);
+
+  return { subject, html, text: textLines.join("\n") };
+}
+
+// ---------------------------------------------------------------------------
+// 7. Gig owner message to bidder
+// ---------------------------------------------------------------------------
+
+export interface GigOwnerMessageInput {
+  photographerName?: string | null;
+  clientName: string;
+  gigId: string;
+  gigTitle: string;
+  eventDate: string;
+  city: string;
+  message: string;
+}
+
+export function gigOwnerMessageTemplate(
+  input: GigOwnerMessageInput
+): RenderedEmailTemplate {
+  const greeting = input.photographerName?.trim()
+    ? `${input.photographerName.trim()},`
+    : "Hello,";
+
+  const gigPath = `/photographer/gigs/${input.gigId}`;
+  const gigUrl = buildAbsoluteUrl(gigPath);
+  const subject = `Message from ${input.clientName} about ${input.gigTitle}`;
+  const intro = `${greeting} ${input.clientName} sent you a message regarding your bid on "${input.gigTitle}". Reply directly to this email or review the gig brief on Momnt.`;
+
+  const html = renderEmailLayout({
+    eyebrow: "Gig message",
+    heading: `Message from ${input.clientName}`,
+    intro,
+    rows: [
+      { label: "Gig", value: input.gigTitle },
+      { label: "Date & city", value: `${input.eventDate}, ${input.city}` },
+    ],
+    note: { label: `From ${input.clientName}`, body: input.message },
+    cta: { label: "View gig & your bid", href: gigPath },
+  });
+
+  const text = [
+    `Message from ${input.clientName}`,
+    "",
+    intro,
+    "",
+    `Message: ${input.message}`,
+    "",
+    `View gig & your bid: ${gigUrl}`,
+  ].join("\n");
+
+  return { subject, html, text };
+}

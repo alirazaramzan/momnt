@@ -11,11 +11,13 @@ import {
 async function loadMatchingGigs(city: string | null): Promise<GigItem[]> {
   try {
     const supabase = await createClient();
+    await supabase.rpc("expire_overdue_gigs");
     const { data: gigs } = await supabase
       .from("gigs")
       .select("id, title, city, event_type")
       .eq("status", "open")
-      .order("created_at", { ascending: false })
+      .gt("bid_deadline", new Date().toISOString())
+      .order("bid_deadline", { ascending: true })
       .limit(3);
 
     if (!gigs || gigs.length === 0) return [];

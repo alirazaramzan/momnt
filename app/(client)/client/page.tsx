@@ -36,6 +36,7 @@ async function loadLatestClientGig() {
       .eq("gig_id", gig.id);
 
     return {
+      id: gig.id,
       title: gig.title,
       city: gig.city,
       date: formatIsoDateHuman(gig.event_date, "long"),
@@ -135,24 +136,29 @@ async function ClientOverviewContent() {
           <h3 className="font-sans text-base font-semibold text-midnight">
             Active gig inquiries
           </h3>
-          <Card className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <span className="font-sans text-base font-medium text-midnight">
-                {latestGig ? latestGig.title : fallbackGig.title}
-              </span>
-              <p className="font-sans text-xs text-slate tabular-nums">
-                {latestGig ? latestGig.city : fallbackGig.city} &bull;{" "}
-                {latestGig ? latestGig.date : fallbackGig.date} &bull;{" "}
-                {latestGig ? latestGig.bidCount : fallbackGig.bids?.length || 0}{" "}
-                photographers bid
-              </p>
-            </div>
-            <Link href="/client/bookings" tabIndex={-1}>
-              <Button variant="secondary" size="md">
-                Manage bookings
-              </Button>
-            </Link>
-          </Card>
+          {!latestGig ? (
+            <EmptyState
+              message="No gigs posted yet. Post a brief to invite private bids from verified photographers."
+            />
+          ) : (
+            <Card className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="font-sans text-base font-medium text-midnight">
+                  {latestGig.title}
+                </span>
+                <p className="font-sans text-xs text-slate tabular-nums">
+                  {latestGig.city} &bull; {latestGig.date} &bull;{" "}
+                  {latestGig.bidCount}{" "}
+                  {latestGig.bidCount === 1 ? "bid" : "bids"}
+                </p>
+              </div>
+              <Link href={`/client/gigs/${latestGig.id}`} tabIndex={-1}>
+                <Button variant="secondary" size="md">
+                  Review bids
+                </Button>
+              </Link>
+            </Card>
+          )}
         </div>
       </>
     );

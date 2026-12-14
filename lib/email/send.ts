@@ -200,6 +200,7 @@ export async function resolveUserContact(
 export interface SendAndNotifyInput {
   userId: string;
   to?: string | null;
+  replyTo?: string;
   type: string;
   subject: string;
   html: string;
@@ -253,6 +254,7 @@ export async function sendEmailAndRecordNotification(
       subject: input.subject,
       html: input.html,
       text: input.text,
+      replyTo: input.replyTo,
     });
   })();
 
