@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { FormField } from "@/components/patterns";
 import { Button, Label } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,9 @@ const ROLES: RoleOption[] = [
   },
 ];
 
-export default function SignUpPage() {
+function SignUpForm() {
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next") ?? undefined;
   const [selectedRole, setSelectedRole] = useState<RoleOption["id"]>("client");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -75,6 +78,7 @@ export default function SignUpPage() {
       email,
       password,
       role: selectedRole,
+      next: nextParam,
     });
     setIsLoading(false);
     if (!result.ok) {
@@ -225,7 +229,11 @@ export default function SignUpPage() {
         <p className="font-sans text-xs text-slate">
           Already here?{" "}
           <Link
-            href="/sign-in"
+            href={
+              nextParam
+                ? `/sign-in?next=${encodeURIComponent(nextParam)}`
+                : "/sign-in"
+            }
             className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
           >
             Sign in
@@ -233,5 +241,13 @@ export default function SignUpPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignUpForm />
+    </Suspense>
   );
 }

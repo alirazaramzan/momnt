@@ -1,11 +1,11 @@
 import React, { Suspense } from "react";
 import { Card, Skeleton } from "@/components/ui";
-import { loadViewerGigContext } from "@/lib/gigs/queries";
+import { requirePortalSession } from "@/lib/auth/session";
 import { GigPostingClient } from "./GigPostingClient";
 
 async function NewGigContent() {
-  const viewer = await loadViewerGigContext();
-  return <GigPostingClient signedIn={viewer.signedIn} role={viewer.role} />;
+  const session = await requirePortalSession(["client", "agency"], "/gigs/new");
+  return <GigPostingClient signedIn={true} role={session.role} />;
 }
 
 export default function NewGigPage() {

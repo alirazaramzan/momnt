@@ -40,7 +40,9 @@ function SignInNotice() {
   );
 }
 
-export default function SignInPage() {
+function SignInForm() {
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next") ?? undefined;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -71,9 +73,9 @@ export default function SignInPage() {
 
     if (!valid) return;
 
-    // On success the server action redirects to the dashboard for the role.
+    // On success the server action redirects to ?next= (if valid) or the role dashboard.
     setIsLoading(true);
-    const result = await signIn({ email, password });
+    const result = await signIn({ email, password, next: nextParam });
     setIsLoading(false);
     if (!result.ok) {
       setEmailError(result.fieldErrors.email ?? "");
@@ -202,7 +204,11 @@ export default function SignInPage() {
         <p className="font-sans text-xs text-slate">
           New to Momnt?{" "}
           <Link
-            href="/sign-up"
+            href={
+              nextParam
+                ? `/sign-up?next=${encodeURIComponent(nextParam)}`
+                : "/sign-up"
+            }
             className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
           >
             Create an account
@@ -210,5 +216,13 @@ export default function SignInPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignInForm />
+    </Suspense>
   );
 }

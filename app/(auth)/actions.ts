@@ -1,9 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { dashboardPathForRole } from "@/lib/auth/roles";
+import {
+  dashboardPathForRole,
+  resolvePostAuthRedirect,
+  safeNextPath,
+} from "@/lib/auth/roles";
 import { notifyEmailVerificationNote } from "@/lib/email/notifications";
 import {
   passwordResetRequestSchema,
@@ -42,14 +47,19 @@ export async function signUp(input: unknown): Promise<AuthActionResult<SignUpFie
   if (!parsed.success) {
     return { ok: false, fieldErrors: toFieldErrors<SignUpField>(parsed.error) };
   }
-  const { full_name, email, password, role } = parsed.data;
+  const { full_name, email, password, role, next } = parsed.data;
+  const validNext = safeNextPath(next);
+  const callbackBase = `${await siteUrl()}/auth/callback`;
+  const emailRedirectTo = validNext
+    ? `${callbackBase}?next=${encodeURIComponent(validNext)}`
+    : callbackBase;
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${await siteUrl()}/auth/callback`,
+      emailRedirectTo,
       // Read by the handle_new_user trigger. The trigger also refuses "admin".
       data: { full_name, role },
     },
@@ -78,6 +88,8 @@ export async function signUp(input: unknown): Promise<AuthActionResult<SignUpFie
     return { ok: false, fieldErrors: { email: "An account with this email already exists. Sign in instead." } };
   }
 
+  revalidatePath("/", "layout");
+
   // With email confirmation on (required for Momnt), Supabase returns no
   // session until the link is opened. Send a non-blocking verification note
   // email and record a notification row.
@@ -90,9 +102,13 @@ export async function signUp(input: unknown): Promise<AuthActionResult<SignUpFie
         role,
       });
     }
-    redirect("/sign-in?check=email");
+    redirect(
+      validNext
+        ? `/sign-in?check=email&next=${encodeURIComponent(validNext)}`
+        : "/sign-in?check=email"
+    );
   }
-  redirect(dashboardPathForRole(role));
+  redirect(resolvePostAuthRedirect(role, validNext));
 }
 
 // ---------------------------------------------------------------------------
@@ -107,8 +123,12 @@ export async function signIn(input: unknown): Promise<AuthActionResult<SignInFie
     return { ok: false, fieldErrors: toFieldErrors<SignInField>(parsed.error) };
   }
 
+  const { email, password, next } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
   if (error) {
     switch (error.code) {
@@ -128,19 +148,30 @@ export async function signIn(input: unknown): Promise<AuthActionResult<SignInFie
     .from("profiles")
     .select("role")
     .eq("id", data.user.id)
-    .single();
+    .maybeSingle();
 
-  redirect(dashboardPathForRole(profile?.role));
+  revalidatePath("/", "layout");
+  redirect(resolvePostAuthRedirect(profile?.role, next));
 }
 
 // ---------------------------------------------------------------------------
 // Sign out
 // ---------------------------------------------------------------------------
 
+/** Clears the Supabase session and invalidates all server caches without redirecting,
+ *  so client handlers can navigate to `/` and call `router.refresh()`. */
+export async function signOutSession(): Promise<{ ok: true }> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/sign-in");
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 // ---------------------------------------------------------------------------
@@ -210,8 +241,9 @@ export async function updatePassword(
     .from("profiles")
     .select("role")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
+  revalidatePath("/", "layout");
   redirect(dashboardPathForRole(profile?.role));
 }
 

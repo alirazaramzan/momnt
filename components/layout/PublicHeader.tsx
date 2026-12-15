@@ -1,23 +1,96 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useTransition } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui";
+import { signOutSession } from "@/app/(auth)/actions";
+import { dashboardPathForRole, type UserRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 
-const PUBLIC_LINKS = [
+export interface PublicHeaderViewer {
+  signedIn: boolean;
+  role: UserRole | null;
+  fullName?: string | null;
+}
+
+interface NavLinkItem {
+  href: string;
+  label: string;
+}
+
+const LOGGED_OUT_LINKS: NavLinkItem[] = [
   { href: "/photographers", label: "Photographers" },
-  { href: "/gigs", label: "Gigs" },
-  { href: "/academy", label: "Academy" },
-  { href: "/vendors", label: "Vendors" },
+  { href: "/sign-in?next=%2Fgigs", label: "Gigs" },
+  { href: "/sign-in?next=%2Fclient%2Fbookings", label: "Bookings" },
 ];
 
-export function PublicHeader() {
+function linksForViewer(viewer: PublicHeaderViewer): NavLinkItem[] {
+  if (!viewer.signedIn || !viewer.role) {
+    return LOGGED_OUT_LINKS;
+  }
+
+  switch (viewer.role) {
+    case "client":
+    case "agency":
+      return [
+        { href: "/photographers", label: "Photographers" },
+        { href: "/client/gigs", label: "Gigs" },
+        { href: "/client/bookings", label: "Bookings" },
+      ];
+    case "photographer":
+      return [
+        { href: "/photographers", label: "Photographers" },
+        { href: "/photographer/gigs", label: "Gigs" },
+        { href: "/photographer/requests", label: "Requests" },
+      ];
+    case "vendor":
+      return [{ href: "/photographers", label: "Photographers" }];
+    case "admin":
+      return [{ href: "/photographers", label: "Photographers" }];
+  }
+}
+
+function portalLabelForRole(role: UserRole): string {
+  switch (role) {
+    case "client":
+    case "agency":
+      return "Client portal";
+    case "photographer":
+      return "Photographer portal";
+    case "vendor":
+      return "Vendor portal";
+    case "admin":
+      return "Admin portal";
+  }
+}
+
+export function PublicHeader({
+  viewer = { signedIn: false, role: null },
+}: {
+  viewer?: PublicHeaderViewer;
+}) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [signingOut, startSignOut] = useTransition();
+
+  const navLinks = linksForViewer(viewer);
+  const isSignedIn = viewer.signedIn && viewer.role !== null;
+  const portalHref = isSignedIn ? dashboardPathForRole(viewer.role) : null;
+  const portalLabel =
+    isSignedIn && viewer.role ? portalLabelForRole(viewer.role) : null;
+
+  const handleSignOut = () => {
+    setMobileMenuOpen(false);
+    startSignOut(async () => {
+      await signOutSession();
+      router.replace("/");
+      router.refresh();
+    });
+  };
 
   return (
     <header className="w-full bg-chalk border-b border-[#CFCFCB] sticky top-0 z-40">
@@ -37,7 +110,7 @@ export function PublicHeader() {
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-7"
           >
-            {PUBLIC_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
@@ -57,17 +130,64 @@ export function PublicHeader() {
           </nav>
         </div>
 
-        {/* Right side: Quiet sign-in button & mobile hamburger */}
+        {/* Right side: Auth or role-scoped portal actions & mobile hamburger */}
         <div className="flex items-center gap-2">
-          <Link href="/sign-in" tabIndex={-1} className="hidden sm:inline-flex">
-            <Button
-              variant="quiet"
-              size="md"
-              className="text-sm font-sans font-medium"
-            >
-              Sign in
-            </Button>
-          </Link>
+          {isSignedIn && portalHref && portalLabel ? (
+            <>
+              <Link
+                href={portalHref}
+                tabIndex={-1}
+                className="hidden sm:inline-flex"
+              >
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="text-sm font-sans font-medium"
+                >
+                  {portalLabel}
+                </Button>
+              </Link>
+              <Button
+                type="button"
+                variant="quiet"
+                size="md"
+                disabled={signingOut}
+                onClick={handleSignOut}
+                className="hidden sm:inline-flex text-sm font-sans font-medium"
+              >
+                {signingOut ? "Signing out..." : "Sign out"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                tabIndex={-1}
+                className="hidden sm:inline-flex"
+              >
+                <Button
+                  variant="quiet"
+                  size="md"
+                  className="text-sm font-sans font-medium"
+                >
+                  Sign in
+                </Button>
+              </Link>
+              <Link
+                href="/sign-up"
+                tabIndex={-1}
+                className="hidden sm:inline-flex"
+              >
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="text-sm font-sans font-medium"
+                >
+                  Sign up
+                </Button>
+              </Link>
+            </>
+          )}
 
           {/* Mobile hamburger button */}
           <button
@@ -92,7 +212,7 @@ export function PublicHeader() {
           aria-label="Mobile navigation"
           className="md:hidden border-t border-[#CFCFCB] bg-chalk px-6 py-4 space-y-3 animate-in fade-in duration-200"
         >
-          {PUBLIC_LINKS.map((link) => {
+          {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
@@ -110,14 +230,43 @@ export function PublicHeader() {
               </Link>
             );
           })}
-          <div className="pt-2 border-t border-[#CFCFCB]">
-            <Link
-              href="/sign-in"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2.5 font-sans text-base font-semibold text-midnight hover:opacity-80"
-            >
-              Sign in
-            </Link>
+          <div className="pt-2 border-t border-[#CFCFCB] space-y-1">
+            {isSignedIn && portalHref && portalLabel ? (
+              <>
+                <Link
+                  href={portalHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2.5 font-sans text-base font-semibold text-midnight hover:opacity-80"
+                >
+                  {portalLabel}
+                </Link>
+                <button
+                  type="button"
+                  disabled={signingOut}
+                  onClick={handleSignOut}
+                  className="block w-full text-left py-2.5 font-sans text-base font-medium text-slate hover:text-midnight"
+                >
+                  {signingOut ? "Signing out..." : "Sign out"}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2.5 font-sans text-base font-semibold text-midnight hover:opacity-80"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/sign-up"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2.5 font-sans text-base font-medium text-midnight/80 hover:text-midnight"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       )}
