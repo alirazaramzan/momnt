@@ -1,6 +1,5 @@
 import "server-only";
 import { z } from "zod";
-import { MOCK_PHOTOGRAPHERS } from "@/lib/mock";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Package,
@@ -8,6 +7,7 @@ import type {
   PortfolioItem,
   VerificationStatus,
 } from "@/lib/types";
+import { formatResponseTimeHours } from "@/lib/validators/gigs";
 import {
   formatDeliveryDays,
   parsePackageAddons,
@@ -35,6 +35,7 @@ export const SEARCH_SORTS = [
 export type SearchBudgetPreset = (typeof SEARCH_BUDGET_PRESETS)[number];
 export type SearchRole = (typeof SEARCH_ROLES)[number];
 export type SearchSort = (typeof SEARCH_SORTS)[number];
+export type CompareDateAvailability = "free" | "unavailable" | "booked" | null;
 
 const TONES: PlaceholderTone[] = ["warm", "midnight", "slate", "dune"];
 const SHORT_MONTHS = [
@@ -212,6 +213,9 @@ export interface SearchPhotographerItem {
   reviewCount: number;
   nextFree: string;
   nextFreeIso: string | null;
+  avgResponseHours: number | null;
+  responseTimeLabel: string;
+  availabilityOnDate: CompareDateAvailability;
   portfolio: PortfolioItem[];
   createdAt: string;
 }
@@ -224,6 +228,7 @@ export interface SearchPhotographersResult {
   pageSize: number;
   totalPages: number;
   comparedPhotographers: SearchPhotographerItem[];
+  error?: string;
 }
 
 /**
@@ -244,7 +249,7 @@ export function parseSearchFilters(
       rawCompare
         .split(",")
         .map((s) => s.trim())
-        .filter((id) => UUID_REGEX.test(id) || id.startsWith("ph-"))
+        .filter((id) => UUID_REGEX.test(id))
     )
   ).slice(0, MAX_COMPARE_PHOTOGRAPHERS);
 
@@ -361,7 +366,18 @@ interface RawSearchRow {
   portfolio_preview: unknown;
   next_free_date: string | null;
   created_at: string;
+  avg_response_hours?: number | string | null;
+  availability_on_date?: string | null;
   total_count?: number | string;
+}
+
+function parseAvailabilityOnDate(
+  raw: string | null | undefined
+): CompareDateAvailability {
+  if (raw === "free" || raw === "unavailable" || raw === "booked") {
+    return raw;
+  }
+  return null;
 }
 
 function mapRawRowToItem(
@@ -430,6 +446,13 @@ function mapRawRowToItem(
       ? Math.min(...packages.map((p) => p.price))
       : 0;
 
+  const avgResponseHours =
+    row.avg_response_hours !== null &&
+    row.avg_response_hours !== undefined &&
+    Number.isFinite(Number(row.avg_response_hours))
+      ? Number(row.avg_response_hours)
+      : null;
+
   return {
     id: row.id,
     name: row.full_name,
@@ -450,136 +473,31 @@ function mapRawRowToItem(
     reviewCount: Number(row.review_count ?? 0),
     nextFree: formatShortDateLabel(row.next_free_date),
     nextFreeIso: row.next_free_date,
+    avgResponseHours,
+    responseTimeLabel: formatResponseTimeHours(avgResponseHours),
+    availabilityOnDate: parseAvailabilityOnDate(row.availability_on_date),
     portfolio,
     createdAt: row.created_at,
   };
 }
 
 /**
- * Fallback mapper from `MOCK_PHOTOGRAPHERS` only when the database has zero
- * photographer profiles seeded yet.
- */
-function searchMockFallback(
-  filters: PhotographerSearchFilters
-): SearchPhotographersResult {
-  const allItems: SearchPhotographerItem[] = MOCK_PHOTOGRAPHERS.map((ph, idx) => {
-    const startingPrice =
-      ph.packages.length > 0
-        ? Math.min(...ph.packages.map((p) => p.price))
-        : 0;
-    return {
-      id: ph.id,
-      name: ph.name,
-      city: ph.city,
-      avatarSrc: ph.avatarSrc,
-      bio: ph.bio,
-      specialisations: ph.specialisations,
-      styles: ph.styles,
-      yearsExperience: ph.yearsExperience ?? 5 + idx,
-      isVideographer: ph.role === "videographer" || ph.role === "both",
-      role: ph.role ?? "photographer",
-      verified: ph.verified,
-      status: ph.status,
-      startingPrice,
-      packageCount: ph.packages.length,
-      packages: ph.packages,
-      rating: ph.rating,
-      reviewCount: ph.reviewStats?.reviewCount ?? 3,
-      nextFree: ph.nextFree,
-      nextFreeIso: normalizeAvailableDate(ph.nextFree) || null,
-      portfolio: ph.portfolio,
-      createdAt: new Date(Date.UTC(2026, 0, idx + 1)).toISOString(),
-    };
-  });
-
-  const filtered = allItems
-    .filter((ph) => {
-      if (filters.verifiedOnly && !ph.verified) return false;
-      if (
-        filters.city !== "all" &&
-        ph.city.toLowerCase() !== filters.city.toLowerCase()
-      ) {
-        return false;
-      }
-      if (
-        filters.eventType !== "all" &&
-        !ph.specialisations.some(
-          (s) => s.toLowerCase() === filters.eventType.toLowerCase()
-        )
-      ) {
-        return false;
-      }
-      if (
-        filters.style !== "all" &&
-        !ph.styles.some((s) => s.toLowerCase() === filters.style.toLowerCase())
-      ) {
-        return false;
-      }
-      if (
-        filters.minBudget !== null &&
-        ph.startingPrice < filters.minBudget
-      ) {
-        return false;
-      }
-      if (
-        filters.maxBudget !== null &&
-        ph.startingPrice > filters.maxBudget
-      ) {
-        return false;
-      }
-      if (filters.role === "videographer" && !ph.isVideographer) return false;
-      if (filters.role === "photographer" && ph.isVideographer) return false;
-      return true;
-    })
-    .sort((a, b) => {
-      if (filters.sort === "price_asc") return a.startingPrice - b.startingPrice;
-      if (filters.sort === "price_desc") return b.startingPrice - a.startingPrice;
-      if (filters.sort === "newest")
-        return b.createdAt.localeCompare(a.createdAt);
-      return b.rating - a.rating;
-    });
-
-  const totalCount = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / SEARCH_PAGE_SIZE));
-  const safePage = Math.min(filters.page, totalPages);
-  const start = (safePage - 1) * SEARCH_PAGE_SIZE;
-  const items = filtered.slice(start, start + SEARCH_PAGE_SIZE);
-  const comparedPhotographers = filters.compareIds
-    .map((id) => allItems.find((item) => item.id === id))
-    .filter((item): item is SearchPhotographerItem => Boolean(item));
-
-  return {
-    filters: { ...filters, page: safePage },
-    items,
-    totalCount,
-    page: safePage,
-    pageSize: SEARCH_PAGE_SIZE,
-    totalPages,
-    comparedPhotographers,
-  };
-}
-
-/**
- * Loads up to 3 photographers by ID for the comparison drawer/modal.
+ * Loads up to 3 photographers by UUID for the comparison drawer/modal,
+ * including bid-derived response time and optional event-date availability.
  */
 export async function loadPhotographersForComparison(
-  ids: string[]
+  ids: string[],
+  eventDate?: string
 ): Promise<SearchPhotographerItem[]> {
   const validUuids = Array.from(
     new Set(ids.map((id) => id.trim()).filter((id) => UUID_REGEX.test(id)))
   ).slice(0, MAX_COMPARE_PHOTOGRAPHERS);
 
   if (validUuids.length === 0) {
-    const mockMatches = ids
-      .slice(0, MAX_COMPARE_PHOTOGRAPHERS)
-      .map((id) => MOCK_PHOTOGRAPHERS.find((p) => p.id === id))
-      .filter((p): p is NonNullable<typeof p> => Boolean(p));
-    if (mockMatches.length === 0) return [];
-    return searchMockFallback(
-      parseSearchFilters({ compare: ids.join(","), verified: "false" })
-    ).comparedPhotographers;
+    return [];
   }
 
+  const normalizedDate = normalizeAvailableDate(eventDate);
   const supabase = await createClient();
   const portfolioBucket = supabase.storage.from("portfolio");
   const getPublicPortfolioUrl = (storagePath: string) =>
@@ -587,6 +505,7 @@ export async function loadPhotographersForComparison(
 
   const { data, error } = await supabase.rpc("get_photographers_for_compare", {
     p_ids: validUuids,
+    p_event_date: normalizedDate || undefined,
   });
 
   if (error || !data) {
@@ -630,12 +549,24 @@ export async function searchPhotographers(
   const [searchRes, compareItems] = await Promise.all([
     supabase.rpc("search_photographers", rpcArgs),
     filters.compareIds.length > 0
-      ? loadPhotographersForComparison(filters.compareIds)
+      ? loadPhotographersForComparison(
+          filters.compareIds,
+          filters.availableDate || undefined
+        )
       : Promise.resolve([]),
   ]);
 
   if (searchRes.error) {
-    return searchMockFallback(filters);
+    return {
+      filters,
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: SEARCH_PAGE_SIZE,
+      totalPages: 1,
+      comparedPhotographers: compareItems,
+      error: "We could not load the photographer directory. Refresh the page and try again.",
+    };
   }
 
   const rows = (searchRes.data ?? []) as unknown as RawSearchRow[];
@@ -664,4 +595,3 @@ export async function searchPhotographers(
     comparedPhotographers: compareItems,
   };
 }
-

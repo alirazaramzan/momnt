@@ -23,6 +23,7 @@ import {
   TableRow,
   Textarea,
 } from "@/components/ui";
+import { calculateDepositAmount } from "@/lib/booking/config";
 import {
   awardBidAction,
   closeGigAction,
@@ -747,9 +748,7 @@ export function CompareBidsClient({ data }: CompareBidsClientProps) {
                 <div className="flex justify-between">
                   <span className="text-slate">25% mock deposit</span>
                   <span className="font-medium text-midnight tabular-nums">
-                    {formatPkr(
-                      Math.round((awardTarget.price * 0.25) / 1000) * 1000
-                    )}
+                    {formatPkr(calculateDepositAmount(awardTarget.price))}
                   </span>
                 </div>
                 <div className="flex justify-between">
