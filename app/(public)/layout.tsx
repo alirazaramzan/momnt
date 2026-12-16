@@ -1,19 +1,5 @@
 import React, { Suspense } from "react";
 import { PublicHeader, PublicFooter, SkipToContent } from "@/components/layout";
-import { getServerSessionUser } from "@/lib/auth/session";
-
-async function PublicHeaderWithSession() {
-  const session = await getServerSessionUser();
-  return (
-    <PublicHeader
-      viewer={
-        session
-          ? { signedIn: true, role: session.role, fullName: session.fullName }
-          : { signedIn: false, role: null }
-      }
-    />
-  );
-}
 
 export default function PublicLayout({
   children,
@@ -28,7 +14,7 @@ export default function PublicLayout({
           <header className="w-full h-16 bg-chalk border-b border-[#CFCFCB]" />
         }
       >
-        <PublicHeaderWithSession />
+        <PublicHeader />
       </Suspense>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}

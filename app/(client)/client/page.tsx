@@ -3,8 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EmptyState, PackageRow, SectionHeader } from "@/components/patterns";
 import { Button, Card, Chip, Skeleton } from "@/components/ui";
-import { dashboardPathForRole } from "@/lib/auth/roles";
-import { getServerSessionUser } from "@/lib/auth/session";
 import { loadClientBookings } from "@/lib/booking/queries";
 import {
   bookingStatusChipVariant,
@@ -59,11 +57,10 @@ async function ClientOverviewContent() {
   ]);
 
   if (bookingsRes.status === "signed-out") {
-    redirect("/sign-in?next=%2Fclient");
+    redirect("/sign-in");
   }
   if (bookingsRes.status === "forbidden") {
-    const session = await getServerSessionUser();
-    redirect(dashboardPathForRole(session?.role));
+    redirect("/photographer");
   }
   if (bookingsRes.status === "error") {
     return (

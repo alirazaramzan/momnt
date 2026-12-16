@@ -11,8 +11,7 @@
     "db:types": "supabase gen types typescript --linked > lib/database.types.ts",
     "db:seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
     "test:gigs": "node --test --env-file-if-exists=.env.local scripts/test-gigs-validators.ts scripts/test-gigs-rls.ts",
-    "test:qa": "npx tsx --conditions=react-server scripts/qa/run-all.ts",
-    "test:routing": "npx tsx --conditions=react-server scripts/qa/routing.test.ts"
+    "test:qa": "npx tsx --conditions=react-server scripts/qa/run-all.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -1,8 +1,6 @@
 import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Card, Skeleton } from "@/components/ui";
-import { dashboardPathForRole } from "@/lib/auth/roles";
-import { getServerSessionUser } from "@/lib/auth/session";
 import { loadPhotographerBookingsAndPackages } from "@/lib/booking/queries";
 import { createClient } from "@/lib/supabase/server";
 import { loadUserVerificationBanner } from "@/lib/verification/queries";
@@ -41,11 +39,8 @@ async function loadMatchingGigs(city: string | null): Promise<GigItem[]> {
 async function PhotographerOverviewContent() {
   const result = await loadPhotographerBookingsAndPackages();
 
-  if (result.status === "signed-out") redirect("/sign-in?next=%2Fphotographer");
-  if (result.status === "forbidden") {
-    const session = await getServerSessionUser();
-    redirect(dashboardPathForRole(session?.role));
-  }
+  if (result.status === "signed-out") redirect("/sign-in");
+  if (result.status === "forbidden") redirect("/client");
   if (result.status === "error") {
     return (
       <Card className="p-6" role="alert">
