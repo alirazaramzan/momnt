@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { Card, Skeleton } from "@/components/ui";
 import { loadPhotographerBookingsAndPackages } from "@/lib/booking/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -38,8 +39,19 @@ async function loadMatchingGigs(city: string | null): Promise<GigItem[]> {
 async function PhotographerOverviewContent() {
   const result = await loadPhotographerBookingsAndPackages();
 
-  if (result.status !== "ok") {
-    return <PhotographerDashboardClient />;
+  if (result.status === "signed-out") redirect("/sign-in");
+  if (result.status === "forbidden") redirect("/client");
+  if (result.status === "error") {
+    return (
+      <Card className="p-6" role="alert">
+        <p className="font-sans text-sm font-semibold text-midnight">
+          We could not load your dashboard
+        </p>
+        <p className="font-sans text-sm text-slate mt-1">
+          Check your connection, then refresh this page.
+        </p>
+      </Card>
+    );
   }
 
   const [matchingGigs, verificationBanner] = await Promise.all([

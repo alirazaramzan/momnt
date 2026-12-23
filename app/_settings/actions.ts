@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -197,6 +198,7 @@ export async function deleteAccount(input: unknown): Promise<ActionResult<"confi
 
   // The user no longer exists, so only clear the session cookies locally.
   await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+  revalidatePath("/", "layout");
   redirect("/");
 }
 

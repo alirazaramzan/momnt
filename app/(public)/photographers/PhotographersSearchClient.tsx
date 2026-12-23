@@ -82,6 +82,7 @@ export function PhotographersSearchClient({
     Record<string, SearchPhotographerItem>
   >({});
   const [compareNotice, setCompareNotice] = useState<string>("");
+  const [compareError, setCompareError] = useState<string>("");
   const [compareOpen, setCompareOpen] = useState<boolean>(false);
   const [compareLoading, setCompareLoading] = useState<boolean>(false);
 
@@ -228,19 +229,31 @@ export function PhotographersSearchClient({
   const handleOpenCompare = async () => {
     if (selectedForCompare.length === 0) return;
     setCompareOpen(true);
+    setCompareError("");
 
-    const missingIds = selectedForCompare.filter((id) => !compareCache[id]);
-    if (missingIds.length > 0) {
+    const needsFetch =
+      selectedForCompare.some((id) => !compareCache[id]) ||
+      (Boolean(availableDate) &&
+        selectedForCompare.some(
+          (id) => compareCache[id]?.availabilityOnDate === null
+        ));
+
+    if (needsFetch) {
       setCompareLoading(true);
       try {
-        const fetched = await fetchComparePhotographersAction(
-          selectedForCompare
-        );
+        const fetched = await fetchComparePhotographersAction({
+          ids: selectedForCompare,
+          eventDate: availableDate || undefined,
+        });
         setFetchedCompareMap((prev) => {
           const next = { ...prev };
           for (const item of fetched) next[item.id] = item;
           return next;
         });
+      } catch {
+        setCompareError(
+          "Could not load comparison details. Close and try again."
+        );
       } finally {
         setCompareLoading(false);
       }
@@ -512,6 +525,16 @@ export function PhotographersSearchClient({
               </div>
             </div>
 
+            {/* Error banner if directory search failed */}
+            {result.error && (
+              <div
+                role="alert"
+                className="border border-alert bg-chalk px-4 py-3 rounded-[2px] text-sm font-sans text-alert"
+              >
+                {result.error}
+              </div>
+            )}
+
             {/* Plain compare limit message banner */}
             {compareNotice && (
               <div
@@ -543,20 +566,38 @@ export function PhotographersSearchClient({
                       aria-label={`View ${ph.name} portfolio`}
                       className="grid grid-cols-3 gap-2 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
                     >
-                      {ph.portfolio.slice(0, 3).map((item) => (
-                        <PhotoPlaceholder
-                          key={item.id}
-                          tone={item.tone}
-                          aspect="1/1"
-                          withCorners={false}
-                          caption={{
-                            number: item.number ?? "001",
-                            event: item.event ?? item.caption,
-                            aperture: item.aperture ?? "f/2.8",
-                          }}
-                          className="w-full"
-                        />
-                      ))}
+                      {ph.portfolio.slice(0, 3).map((item) =>
+                        item.src ? (
+                          <div
+                            key={item.id}
+                            className="aspect-square w-full overflow-hidden rounded-[2px] border border-[#CFCFCB] bg-mist/20"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.src}
+                              alt={
+                                item.caption
+                                  ? `${item.caption} by ${ph.name}`
+                                  : `Portfolio frame by ${ph.name}`
+                              }
+                              className="size-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <PhotoPlaceholder
+                            key={item.id}
+                            tone={item.tone}
+                            aspect="1/1"
+                            withCorners={false}
+                            caption={{
+                              number: item.number ?? "001",
+                              event: item.event ?? item.caption,
+                              aperture: item.aperture ?? "f/2.8",
+                            }}
+                            className="w-full"
+                          />
+                        )
+                      )}
                     </Link>
                   );
 
@@ -701,6 +742,10 @@ export function PhotographersSearchClient({
             <div className="py-8 font-sans text-sm text-slate">
               Loading comparison details...
             </div>
+          ) : compareError ? (
+            <div role="alert" className="py-6 font-sans text-sm text-alert">
+              {compareError}
+            </div>
           ) : activeComparedItems.length === 0 ? (
             <div className="py-6 font-sans text-sm text-slate">
               Select up to three photographers to compare their packages, styles
@@ -807,6 +852,45 @@ export function PhotographersSearchClient({
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-slate">
+                      Response time
+                    </TableCell>
+                    {activeComparedItems.map((ph) => (
+                      <TableCell key={ph.id} className="tabular-nums">
+                        {ph.responseTimeLabel}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {availableDate && (
+                    <TableRow>
+                      <TableCell className="font-medium text-slate">
+                        On {availableDate}
+                      </TableCell>
+                      {activeComparedItems.map((ph) => (
+                        <TableCell key={ph.id}>
+                          <Chip
+                            variant={
+                              ph.availabilityOnDate === "free"
+                                ? "verified"
+                                : ph.availabilityOnDate === "booked"
+                                ? "alert"
+                                : "neutral"
+                            }
+                            size="sm"
+                          >
+                            {ph.availabilityOnDate === "free"
+                              ? "Free"
+                              : ph.availabilityOnDate === "booked"
+                              ? "Booked"
+                              : ph.availabilityOnDate === "unavailable"
+                              ? "Unavailable"
+                              : "Check calendar"}
+                          </Chip>
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  )}
+                  <TableRow>
+                    <TableCell className="font-medium text-slate">
                       Next free date
                     </TableCell>
                     {activeComparedItems.map((ph) => (
@@ -864,7 +948,10 @@ export function PhotographersSearchClient({
                             size="sm"
                             onClick={() => {
                               setCompareOpen(false);
-                              router.push(`/book/${ph.id}`);
+                              const dateQuery = availableDate
+                                ? `?date=${encodeURIComponent(availableDate)}`
+                                : "";
+                              router.push(`/book/${ph.id}${dateQuery}`);
                             }}
                           >
                             Book this date

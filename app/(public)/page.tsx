@@ -14,7 +14,12 @@ export default function HomePage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push("/client");
+    const params = new URLSearchParams();
+    if (city.trim()) params.set("city", city.trim());
+    if (event.trim()) params.set("event", event.trim());
+    if (date.trim()) params.set("date", date.trim());
+    const qs = params.toString();
+    router.push(qs ? `/photographers?${qs}` : "/photographers");
   };
 
   return (
@@ -159,7 +164,7 @@ export default function HomePage() {
               </p>
               <div>
                 <Link
-                  href="/client"
+                  href="/photographers"
                   className="inline-flex items-center font-sans text-sm font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
                 >
                   Browse photographers
@@ -177,7 +182,7 @@ export default function HomePage() {
               </p>
               <div>
                 <Link
-                  href="/client"
+                  href="/gigs"
                   className="inline-flex items-center font-sans text-sm font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
                 >
                   Post a brief
@@ -195,7 +200,7 @@ export default function HomePage() {
               </p>
               <div>
                 <Link
-                  href="/client"
+                  href="/sign-in?next=%2Fclient"
                   className="inline-flex items-center font-sans text-sm font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
                 >
                   Explore courses
@@ -213,7 +218,7 @@ export default function HomePage() {
               </p>
               <div>
                 <Link
-                  href="/vendor"
+                  href="/sign-in?next=%2Fvendor"
                   className="inline-flex items-center font-sans text-sm font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
                 >
                   View directory

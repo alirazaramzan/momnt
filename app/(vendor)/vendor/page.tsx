@@ -1,18 +1,24 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
-import { SectionHeader } from "@/components/patterns";
-import { Button, Chip, Card } from "@/components/ui";
-import { MOCK_QUOTES, MOCK_LOCATIONS } from "@/lib/mock";
+import { EmptyState, SectionHeader } from "@/components/patterns";
+import { Button, Card, Skeleton } from "@/components/ui";
+import { requirePortalSession } from "@/lib/auth/session";
 
-export default function VendorOverviewPage() {
-  const quotes = MOCK_QUOTES;
-  const location = MOCK_LOCATIONS[0];
+async function VendorOverviewContent() {
+  const session = await requirePortalSession(["vendor"], "/vendor");
 
   return (
     <div className="space-y-8">
       <SectionHeader
         title="Overview"
-        lede="Client quote inquiries, production orders, and studio availability."
+        lede={`Signed in as ${session.fullName}. Client quote inquiries, production orders, and studio availability will appear here as vendor tools open.`}
+        action={
+          <Link href="/vendor/settings" tabIndex={-1}>
+            <Button variant="secondary" size="md">
+              Account settings
+            </Button>
+          </Link>
+        }
       />
 
       {/* Quote inquiries */}
@@ -21,47 +27,10 @@ export default function VendorOverviewPage() {
           <h2 className="font-sans text-lg font-semibold text-midnight">
             Recent quote requests
           </h2>
-          <span className="font-sans text-xs text-slate">
-            {quotes.length} active quotes
-          </span>
+          <span className="font-sans text-xs text-slate">0 active quotes</span>
         </div>
 
-        <div className="divide-y divide-[#CFCFCB] border border-[#CFCFCB] rounded-[2px] bg-chalk">
-          {quotes.map((q) => (
-            <div
-              key={q.id}
-              className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-3">
-                  <span className="font-sans text-base font-semibold text-midnight">
-                    {q.vendorName}
-                  </span>
-                  <Chip variant={q.status === "accepted" ? "verified" : "neutral"}>
-                    {q.status === "accepted" ? "Accepted" : "Quoted"}
-                  </Chip>
-                </div>
-                <p className="font-sans text-xs text-slate">
-                  {q.lineItems.map((li) => li.label).join(" + ")}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="text-right">
-                  <div className="font-sans text-sm font-semibold tabular-nums text-midnight">
-                    PKR {q.total.toLocaleString()}
-                  </div>
-                  <div className="font-sans text-xs text-slate">Total quote</div>
-                </div>
-                <Link href="/vendor/quote-requests" tabIndex={-1}>
-                  <Button variant="secondary" size="sm">
-                    Review
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
+        <EmptyState message="No client quote requests yet. Keep your account profile up to date so clients can reach you once vendor listings go live." />
       </div>
 
       {/* Location booking slot summary */}
@@ -69,34 +38,35 @@ export default function VendorOverviewPage() {
         <h2 className="font-sans text-lg font-semibold text-midnight">
           Managed location
         </h2>
-        <Card className="p-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-sans text-base font-semibold text-midnight">
-                {location.name}
-              </div>
-              <p className="font-sans text-xs text-slate">
-                {location.area}, {location.city} &bull; {location.capacity}
-              </p>
-            </div>
-            <Link href="/vendor/calendar" tabIndex={-1}>
-              <Button variant="quiet" size="sm">
-                View calendar
-              </Button>
-            </Link>
+        <Card className="p-5 space-y-2">
+          <div className="font-sans text-base font-semibold text-midnight">
+            {session.fullName}
           </div>
-          <div className="pt-2 border-t border-[#CFCFCB] flex flex-wrap gap-2">
-            {location.rules.map((rule) => (
-              <span
-                key={rule}
-                className="font-sans text-xs text-slate bg-[#E3E5E8]/30 px-2.5 py-1 rounded-[2px]"
-              >
-                {rule}
-              </span>
-            ))}
-          </div>
+          <p className="font-sans text-xs text-slate">
+            {session.city
+              ? `${session.city} · No managed location slots published yet.`
+              : "Add your city in Account settings to prepare your location profile."}
+          </p>
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function VendorOverviewPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-8" aria-busy="true">
+          <Skeleton className="h-10 w-56" />
+          <Card className="p-6 space-y-3">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-4 w-72" />
+          </Card>
+        </div>
+      }
+    >
+      <VendorOverviewContent />
+    </Suspense>
   );
 }

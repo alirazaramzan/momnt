@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useTransition } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui";
 import { SkipToContent } from "./SkipToContent";
 import { cn } from "@/lib/utils";
-import { signOut } from "@/app/(auth)/actions";
+import { signOutSession } from "@/app/(auth)/actions";
 import { MoreHorizontal, X } from "lucide-react";
 
 export interface PortalNavItem {
@@ -30,7 +30,17 @@ export function PortalLayout({
   children,
 }: PortalLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [signingOut, startSignOut] = useTransition();
+
+  const handleSignOut = () => {
+    startSignOut(async () => {
+      await signOutSession();
+      router.replace("/");
+      router.refresh();
+    });
+  };
 
   // For mobile bottom bar of 5 items:
   // If navItems > 5, display first 4 items + "More" toggle for the remaining items.
@@ -78,16 +88,16 @@ export function PortalLayout({
                 Public site
               </Button>
             </Link>
-            <form action={signOut}>
-              <Button
-                type="submit"
-                variant="quiet"
-                size="sm"
-                className="font-sans text-xs text-midnight font-medium"
-              >
-                Sign out
-              </Button>
-            </form>
+            <Button
+              type="button"
+              variant="quiet"
+              size="sm"
+              disabled={signingOut}
+              onClick={handleSignOut}
+              className="font-sans text-xs text-midnight font-medium"
+            >
+              {signingOut ? "Signing out..." : "Sign out"}
+            </Button>
           </div>
         </div>
       </header>

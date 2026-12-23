@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { PortalLayout } from "@/components/layout";
+import { PortalSessionGuard } from "@/components/layout/PortalSessionGuard";
 import { CLIENT_NAV_ITEMS } from "@/components/layout/nav-config";
 import { Skeleton } from "@/components/ui";
 
@@ -17,13 +18,18 @@ export default function ClientLayout({
         </div>
       }
     >
-      <PortalLayout
-        portalName="Client"
-        portalPrefix="/client"
-        navItems={CLIENT_NAV_ITEMS}
+      <PortalSessionGuard
+        allowedRoles={["client", "agency"]}
+        portalPath="/client"
       >
-        {children}
-      </PortalLayout>
+        <PortalLayout
+          portalName="Client"
+          portalPrefix="/client"
+          navItems={CLIENT_NAV_ITEMS}
+        >
+          {children}
+        </PortalLayout>
+      </PortalSessionGuard>
     </Suspense>
   );
 }

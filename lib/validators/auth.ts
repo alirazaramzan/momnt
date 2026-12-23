@@ -32,11 +32,13 @@ export const signUpSchema = z.object({
   email,
   password: newPassword,
   role: z.enum(SIGNUP_ROLES, { error: "Choose how you are joining" }),
+  next: z.string().max(500).optional(),
 });
 
 export const signInSchema = z.object({
   email,
   password: z.string({ error: "Enter your password" }).min(1, { error: "Enter your password" }),
+  next: z.string().max(500).optional(),
 });
 
 export const passwordResetRequestSchema = z.object({ email });
