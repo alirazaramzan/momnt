@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Avatar, Chip, Button } from "@/components/ui";
 import { VerifiedBadge } from "@/components/brand";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export interface PhotographerCardProps
   specialisation: string;
   startingPrice: string | number;
   nextFreeDate?: string;
+  profileHref?: string;
   onBook?: () => void;
   className?: string;
   compareChecked?: boolean;
@@ -32,6 +34,7 @@ export function PhotographerCard({
   specialisation,
   startingPrice,
   nextFreeDate,
+  profileHref,
   onBook,
   className,
   compareChecked,
@@ -109,17 +112,34 @@ export function PhotographerCard({
             )}
           </div>
 
-          {/* Action button */}
-          {onBook && (
-            <div className="pt-1">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={onBook}
-                className="w-full sm:w-auto"
-              >
-                Book this date
-              </Button>
+          {/* Action buttons */}
+          {(onBook || profileHref) && (
+            <div className="pt-1 flex flex-wrap items-center gap-2">
+              {onBook && (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={onBook}
+                  className="w-full sm:w-auto"
+                >
+                  Book this date
+                </Button>
+              )}
+              {profileHref && (
+                <Link
+                  href={profileHref}
+                  tabIndex={-1}
+                  className="w-full sm:w-auto inline-flex"
+                >
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    className="w-full sm:w-auto"
+                  >
+                    View Profile
+                  </Button>
+                </Link>
+              )}
             </div>
           )}
         </div>

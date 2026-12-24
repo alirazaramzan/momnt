@@ -77,8 +77,8 @@ export interface GigPostingClientProps {
 }
 
 export function GigPostingClient({
-  signedIn = true,
-  role = "client",
+  signedIn = false,
+  role = null,
 }: GigPostingClientProps) {
   // Form fields
   const [title, setTitle] = useState("");

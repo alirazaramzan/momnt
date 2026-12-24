@@ -64,69 +64,6 @@ export interface GigItem {
   reason: string;
 }
 
-const INITIAL_REQUESTS: RequestItem[] = [
-  {
-    id: "req-1",
-    event: "Mehndi",
-    place: "Karachi",
-    date: "14 Dec",
-    hours: 6,
-  },
-  {
-    id: "req-2",
-    event: "Nikkah",
-    place: "Lahore",
-    date: "20 Dec",
-    hours: 4,
-  },
-  {
-    id: "req-3",
-    event: "Baraat",
-    place: "Karachi",
-    date: "22 Dec",
-    hours: 5,
-  },
-];
-
-const INITIAL_SHOOTS: UpcomingShootItem[] = [
-  {
-    id: "shoot-1",
-    event: "Brand shoot",
-    date: "Sat 18 Oct",
-    status: "deposit_paid",
-  },
-  {
-    id: "shoot-2",
-    event: "Baraat",
-    date: "Sun 9 Nov",
-    status: "accepted",
-  },
-  {
-    id: "shoot-3",
-    event: "Walima",
-    date: "Fri 28 Nov",
-    status: "deposit_paid",
-  },
-];
-
-const INITIAL_GIGS: GigItem[] = [
-  {
-    id: "gig-1",
-    title: "Product shoot, Karachi",
-    reason: "Matches your city and style",
-  },
-  {
-    id: "gig-2",
-    title: "Corporate event, Lahore",
-    reason: "Budget in your range",
-  },
-  {
-    id: "gig-3",
-    title: "Editorial fashion shoot, Karachi",
-    reason: "Matches your documentary style",
-  },
-];
-
 type ToastState = {
   variant: "verified" | "alert";
   title: string;
@@ -142,18 +79,15 @@ export interface PhotographerDashboardClientProps {
 }
 
 export function PhotographerDashboardClient({
-  initialBookings,
+  initialBookings = [],
   packages = [],
-  verificationStatus = "under_review",
+  verificationStatus = "pending",
   verificationBanner,
-  matchingGigs,
+  matchingGigs = [],
 }: PhotographerDashboardClientProps) {
   const router = useRouter();
-  const hasLiveBookings = initialBookings !== undefined;
-  const [liveBookings, setLiveBookings] = useState<EnrichedBookingItem[]>(
-    initialBookings ?? []
-  );
-  const [showEmpty, setShowEmpty] = useState(false);
+  const [liveBookings, setLiveBookings] =
+    useState<EnrichedBookingItem[]>(initialBookings);
   const [selectedRequest, setSelectedRequest] = useState<RequestItem | null>(
     null
   );
@@ -161,6 +95,7 @@ export function PhotographerDashboardClient({
   const [proposedDate, setProposedDate] = useState("");
   const [proposedPackageId, setProposedPackageId] = useState("");
   const [proposalNote, setProposalNote] = useState("");
+  const [declineNote, setDeclineNote] = useState("");
   const [dialogError, setDialogError] = useState("");
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
@@ -172,7 +107,7 @@ export function PhotographerDashboardClient({
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const mappedLiveRequests: RequestItem[] = liveBookings
+  const requests: RequestItem[] = liveBookings
     .filter((b) => b.status === "requested")
     .map((b) => ({
       id: b.id,
@@ -190,7 +125,7 @@ export function PhotographerDashboardClient({
       isLiveBooking: true,
     }));
 
-  const mappedLiveShoots: UpcomingShootItem[] = liveBookings
+  const shoots: UpcomingShootItem[] = liveBookings
     .filter((b) =>
       ["accepted", "deposit_paid", "shoot_done", "delivered"].includes(b.status)
     )
@@ -201,23 +136,7 @@ export function PhotographerDashboardClient({
       status: b.status,
     }));
 
-  const requests = showEmpty
-    ? []
-    : hasLiveBookings
-    ? mappedLiveRequests
-    : INITIAL_REQUESTS;
-
-  const shoots = showEmpty
-    ? []
-    : hasLiveBookings
-    ? mappedLiveShoots
-    : INITIAL_SHOOTS;
-
-  const gigs = showEmpty
-    ? []
-    : matchingGigs && matchingGigs.length > 0
-    ? matchingGigs
-    : INITIAL_GIGS;
+  const gigs = matchingGigs;
 
   const openRequestModal = (req: RequestItem) => {
     setSelectedRequest(req);
@@ -225,6 +144,7 @@ export function PhotographerDashboardClient({
     setProposedDate(req.proposedDate ?? req.isoDate ?? "");
     setProposedPackageId(req.proposedPackageId ?? req.packageId ?? "");
     setProposalNote(req.proposalNote ?? "");
+    setDeclineNote("");
     setDialogError("");
   };
 
@@ -241,6 +161,9 @@ export function PhotographerDashboardClient({
       const result = await transitionBookingStatus({
         booking_id: selectedRequest.id,
         next_status: nextStatus,
+        ...(nextStatus === "rejected" && declineNote.trim()
+          ? { note: declineNote.trim() }
+          : {}),
       });
 
       if (result.ok) {
@@ -284,11 +207,11 @@ export function PhotographerDashboardClient({
           prev.map((item) =>
             item.id === selectedRequest.id
               ? {
-                  ...item,
-                  proposedDate: proposedDate || null,
-                  proposedPackageId: proposedPackageId || null,
-                  proposalNote: proposalNote || null,
-                }
+                ...item,
+                proposedDate: proposedDate || null,
+                proposedPackageId: proposedPackageId || null,
+                proposalNote: proposalNote || null,
+              }
               : item
           )
         );
@@ -319,8 +242,8 @@ export function PhotographerDashboardClient({
               (verificationStatus === "verified"
                 ? "verified"
                 : verificationStatus === "rejected"
-                ? "rejected"
-                : "under_review");
+                  ? "rejected"
+                  : "under_review");
             if (state === "verified") {
               return "Verified Momnt photographer. Your calendar and packages are live for client booking requests.";
             }
@@ -358,26 +281,18 @@ export function PhotographerDashboardClient({
                 ? "Submit verification"
                 : verificationBanner?.bannerState === "rejected" ||
                   verificationBanner?.bannerState === "more_info_requested"
-                ? "Resubmit"
-                : "Verification"}
+                  ? "Resubmit"
+                  : "Verification"}
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* Mode toggle for testing / inspection */}
+      {/* Section label */}
       <div className="flex items-center justify-between pt-1">
         <div>
           <h1 className="font-sans text-xs text-slate">Schedule overview</h1>
         </div>
-        <Button
-          variant="quiet"
-          size="sm"
-          onClick={() => setShowEmpty(!showEmpty)}
-          className="font-sans text-xs text-slate hover:text-midnight"
-        >
-          {showEmpty ? "Show active schedule" : "Preview empty states"}
-        </Button>
       </div>
 
       {/* Three schedule columns: stack on mobile, 3 columns on desktop */}
@@ -391,22 +306,16 @@ export function PhotographerDashboardClient({
             >
               Requests to answer
             </h2>
-            {!showEmpty && (
-              <span className="font-sans text-xs text-slate tabular-nums">
-                {requests.length} pending
-              </span>
-            )}
+            <span className="font-sans text-xs text-slate tabular-nums">
+              {requests.length} pending
+            </span>
           </div>
 
           {requests.length === 0 ? (
             <EmptyState
               message="No pending booking requests to answer."
               actionLabel="Update calendar"
-              onAction={() =>
-                showEmpty
-                  ? setShowEmpty(false)
-                  : router.push("/photographer/calendar")
-              }
+              onAction={() => router.push("/photographer/calendar")}
             />
           ) : (
             <div className="divide-y divide-[#CFCFCB]" role="list">
@@ -463,22 +372,16 @@ export function PhotographerDashboardClient({
             >
               Upcoming shoots
             </h2>
-            {!showEmpty && (
-              <span className="font-sans text-xs text-slate tabular-nums">
-                {shoots.length} booked
-              </span>
-            )}
+            <span className="font-sans text-xs text-slate tabular-nums">
+              {shoots.length} booked
+            </span>
           </div>
 
           {shoots.length === 0 ? (
             <EmptyState
               message="No upcoming shoots on your schedule."
               actionLabel="Manage calendar"
-              onAction={() =>
-                showEmpty
-                  ? setShowEmpty(false)
-                  : router.push("/photographer/calendar")
-              }
+              onAction={() => router.push("/photographer/calendar")}
             />
           ) : (
             <div className="divide-y divide-[#CFCFCB]" role="list">
@@ -531,18 +434,16 @@ export function PhotographerDashboardClient({
             >
               Gigs for you
             </h2>
-            {!showEmpty && (
-              <span className="font-sans text-xs text-slate tabular-nums">
-                {gigs.length} matching
-              </span>
-            )}
+            <span className="font-sans text-xs text-slate tabular-nums">
+              {gigs.length} matching
+            </span>
           </div>
 
           {gigs.length === 0 ? (
             <EmptyState
               message="No matching gigs found right now."
-              actionLabel="Update preferences"
-              onAction={() => setShowEmpty(false)}
+              actionLabel="Browse open gigs"
+              onAction={() => router.push("/photographer/gigs")}
             />
           ) : (
             <div className="divide-y divide-[#CFCFCB]" role="list">
@@ -676,6 +577,22 @@ export function PhotographerDashboardClient({
                 )}
               </div>
             )}
+
+            {!showProposeFields && selectedRequest?.isLiveBooking && (
+              <div className="space-y-1.5 pt-2 border-t border-[#CFCFCB]">
+                <Label htmlFor="dash-decline-note" optional>
+                  Decline note for client (if declining)
+                </Label>
+                <Textarea
+                  id="dash-decline-note"
+                  value={declineNote}
+                  maxLength={300}
+                  onChange={(e) => setDeclineNote(e.target.value)}
+                  placeholder="Optional reason if you need to decline this date..."
+                  className="min-h-[64px]"
+                />
+              </div>
+            )}
           </div>
 
           <DialogFooter>
@@ -719,18 +636,18 @@ export function PhotographerDashboardClient({
           <DialogHeader>
             <DialogTitle>
               {verificationBanner?.bannerState === "verified" ||
-              verificationStatus === "verified"
+                verificationStatus === "verified"
                 ? "Verified photographer"
                 : verificationBanner?.bannerState === "not_submitted"
-                ? "Verification not submitted"
-                : verificationBanner?.bannerState === "more_info_requested"
-                ? "More information requested"
-                : verificationBanner?.bannerState === "rejected" ||
-                  verificationStatus === "rejected"
-                ? "Verification needs changes"
-                : verificationBanner?.bannerState === "pending"
-                ? "Verification pending review"
-                : "Verification under review"}
+                  ? "Verification not submitted"
+                  : verificationBanner?.bannerState === "more_info_requested"
+                    ? "More information requested"
+                    : verificationBanner?.bannerState === "rejected" ||
+                      verificationStatus === "rejected"
+                      ? "Verification needs changes"
+                      : verificationBanner?.bannerState === "pending"
+                        ? "Verification pending review"
+                        : "Verification under review"}
             </DialogTitle>
             <DialogDescription>
               Momnt curation and identification check
@@ -740,15 +657,15 @@ export function PhotographerDashboardClient({
           <div className="py-4 space-y-4 text-sm font-sans text-midnight">
             <p className="text-xs text-slate leading-relaxed">
               {verificationBanner?.bannerState === "verified" ||
-              verificationStatus === "verified"
+                verificationStatus === "verified"
                 ? "Your CNIC and portfolio have been verified by Momnt. Clients can book your packages directly."
                 : verificationBanner?.bannerState === "not_submitted"
-                ? "Submit photos of your CNIC and confirm your phone, experience, specialisations, and links to begin review."
-                : verificationBanner?.bannerState === "more_info_requested" ||
-                  verificationBanner?.bannerState === "rejected" ||
-                  verificationStatus === "rejected"
-                ? "Review the note from our curation team below, then submit updated documents or details."
-                : "Your CNIC and portfolio submissions are in the queue with our verification team. Most reviews complete within 48 hours."}
+                  ? "Submit photos of your CNIC and confirm your phone, experience, specialisations, and links to begin review."
+                  : verificationBanner?.bannerState === "more_info_requested" ||
+                    verificationBanner?.bannerState === "rejected" ||
+                    verificationStatus === "rejected"
+                    ? "Review the note from our curation team below, then submit updated documents or details."
+                    : "Your CNIC and portfolio submissions are in the queue with our verification team. Most reviews complete within 48 hours."}
             </p>
             {verificationBanner?.adminNote && (
               <div className="border-l-2 border-brass pl-3 py-1.5 bg-mist/25 rounded-[2px] space-y-0.5">
@@ -769,23 +686,23 @@ export function PhotographerDashboardClient({
                       ? "text-verified font-medium"
                       : verificationBanner?.bannerState === "rejected" ||
                         verificationStatus === "rejected"
-                      ? "text-alert font-medium"
-                      : "text-midnight font-medium"
+                        ? "text-alert font-medium"
+                        : "text-midnight font-medium"
                   }
                 >
                   {verificationBanner?.bannerState === "verified" ||
-                  verificationStatus === "verified"
+                    verificationStatus === "verified"
                     ? "Verified"
                     : verificationBanner?.bannerState === "not_submitted"
-                    ? "Not submitted"
-                    : verificationBanner?.bannerState === "more_info_requested"
-                    ? "More info requested"
-                    : verificationBanner?.bannerState === "rejected" ||
-                      verificationStatus === "rejected"
-                    ? "Rejected"
-                    : verificationBanner?.bannerState === "pending"
-                    ? "Pending review"
-                    : "In review"}
+                      ? "Not submitted"
+                      : verificationBanner?.bannerState === "more_info_requested"
+                        ? "More info requested"
+                        : verificationBanner?.bannerState === "rejected" ||
+                          verificationStatus === "rejected"
+                          ? "Rejected"
+                          : verificationBanner?.bannerState === "pending"
+                            ? "Pending review"
+                            : "In review"}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
@@ -800,11 +717,11 @@ export function PhotographerDashboardClient({
                   {verificationStatus === "verified"
                     ? "Verified"
                     : verificationBanner?.bannerState === "not_submitted"
-                    ? "Awaiting documents"
-                    : verificationBanner?.bannerState === "more_info_requested" ||
-                      verificationBanner?.bannerState === "rejected"
-                    ? "Needs update"
-                    : "Submitted"}
+                      ? "Awaiting documents"
+                      : verificationBanner?.bannerState === "more_info_requested" ||
+                        verificationBanner?.bannerState === "rejected"
+                        ? "Needs update"
+                        : "Submitted"}
                 </span>
               </div>
             </div>

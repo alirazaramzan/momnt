@@ -4,7 +4,7 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormField } from "@/components/patterns";
-import { Button, Input, Label } from "@/components/ui";
+import { Button, Label, PasswordInput } from "@/components/ui";
 import { requestPasswordReset, signIn } from "../actions";
 
 /**
@@ -40,6 +40,23 @@ function SignInNotice() {
   );
 }
 
+function SignUpSwitchLink() {
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+  return (
+    <Link
+      href={
+        nextParam
+          ? `/sign-up?next=${encodeURIComponent(nextParam)}`
+          : "/sign-up"
+      }
+      className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+    >
+      Create an account
+    </Link>
+  );
+}
+
 export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,9 +88,14 @@ export default function SignInPage() {
 
     if (!valid) return;
 
-    // On success the server action redirects to the dashboard for the role.
+    const nextParam =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("next") ?? undefined
+        : undefined;
+
+    // On success the server action redirects to ?next= (if valid) or the role dashboard.
     setIsLoading(true);
-    const result = await signIn({ email, password });
+    const result = await signIn({ email, password, next: nextParam });
     setIsLoading(false);
     if (!result.ok) {
       setEmailError(result.fieldErrors.email ?? "");
@@ -158,9 +180,8 @@ export default function SignInPage() {
             </button>
           </div>
 
-          <Input
+          <PasswordInput
             id="signin-password"
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => {
@@ -201,12 +222,18 @@ export default function SignInPage() {
       <div className="text-center pt-2">
         <p className="font-sans text-xs text-slate">
           New to Momnt?{" "}
-          <Link
-            href="/sign-up"
-            className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+          <Suspense
+            fallback={
+              <Link
+                href="/sign-up"
+                className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+              >
+                Create an account
+              </Link>
+            }
           >
-            Create an account
-          </Link>
+            <SignUpSwitchLink />
+          </Suspense>
         </p>
       </div>
     </div>

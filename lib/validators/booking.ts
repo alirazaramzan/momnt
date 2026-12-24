@@ -354,23 +354,49 @@ export type CreateBookingField = keyof CreateBookingRequestInput;
 // 3. Booking status transition & counter-proposal schemas (Prompt 6.2)
 // ---------------------------------------------------------------------------
 
-export const transitionBookingStatusSchema = z.object({
-  booking_id: z.uuid({ error: "Select a valid booking" }),
-  next_status: z.enum(
-    [
-      "requested",
-      "accepted",
-      "deposit_paid",
-      "shoot_done",
-      "delivered",
-      "completed",
-      "rejected",
-      "cancelled",
-    ] as const,
-    { error: "Choose a valid booking status" }
-  ),
-  note: optionalText(500),
-});
+export const CANCELLATION_REASON_PRESETS = [
+  "Change of plans",
+  "Found another photographer",
+  "Date or location changed",
+  "Budget issue",
+  "Other",
+] as const;
+
+export type CancellationReasonPreset =
+  (typeof CANCELLATION_REASON_PRESETS)[number];
+
+export const MAX_CANCELLATION_REASON_LENGTH = 300;
+
+export const transitionBookingStatusSchema = z
+  .object({
+    booking_id: z.uuid({ error: "Select a valid booking" }),
+    next_status: z.enum(
+      [
+        "requested",
+        "accepted",
+        "deposit_paid",
+        "shoot_done",
+        "delivered",
+        "completed",
+        "rejected",
+        "cancelled",
+      ] as const,
+      { error: "Choose a valid booking status" }
+    ),
+    note: optionalText(300),
+    cancellation_reason: optionalText(MAX_CANCELLATION_REASON_LENGTH),
+  })
+  .superRefine((data, ctx) => {
+    if (data.next_status === "cancelled") {
+      if (!data.cancellation_reason || data.cancellation_reason.trim().length === 0) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["cancellation_reason"],
+          message: "Please provide a reason for cancelling this booking.",
+        });
+      }
+    }
+  });
 
 export const proposeBookingChangeSchema = z
   .object({

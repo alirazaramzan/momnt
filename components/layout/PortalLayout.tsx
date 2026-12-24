@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui";
 import { SkipToContent } from "./SkipToContent";
+import { UserAvatarMenu, type HeaderAvatarUser } from "./UserAvatarMenu";
 import { cn } from "@/lib/utils";
-import { signOut } from "@/app/(auth)/actions";
 import { MoreHorizontal, X } from "lucide-react";
 
 export interface PortalNavItem {
@@ -20,6 +20,7 @@ export interface PortalLayoutProps {
   portalName: string;
   portalPrefix: string;
   navItems: PortalNavItem[];
+  user?: HeaderAvatarUser;
   children: React.ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function PortalLayout({
   portalName,
   portalPrefix,
   navItems,
+  user,
   children,
 }: PortalLayoutProps) {
   const pathname = usePathname();
@@ -67,27 +69,18 @@ export function PortalLayout({
             </span>
           </div>
 
-          {/* Right: Switcher or quiet action */}
-          <div className="flex items-center gap-2">
+          {/* Right: Back to homepage & Avatar dropdown menu */}
+          <div className="flex items-center gap-3">
             <Link href="/" tabIndex={-1} className="hidden sm:inline-flex">
               <Button
                 variant="quiet"
                 size="sm"
                 className="font-sans text-xs text-slate hover:text-midnight"
               >
-                Public site
+                Back to homepage
               </Button>
             </Link>
-            <form action={signOut}>
-              <Button
-                type="submit"
-                variant="quiet"
-                size="sm"
-                className="font-sans text-xs text-midnight font-medium"
-              >
-                Sign out
-              </Button>
-            </form>
+            {user && <UserAvatarMenu user={user} />}
           </div>
         </div>
       </header>
@@ -223,6 +216,15 @@ export function PortalLayout({
               </Link>
             );
           })}
+          <div className="pt-2 border-t border-[#CFCFCB]">
+            <Link
+              href="/"
+              onClick={() => setMobileMoreOpen(false)}
+              className="block py-3 px-3 min-h-[44px] text-sm font-sans font-medium text-slate hover:text-midnight rounded-[2px]"
+            >
+              Back to homepage
+            </Link>
+          </div>
         </div>
       )}
     </div>

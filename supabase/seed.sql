@@ -517,96 +517,96 @@ values ('d0000000-0011-4000-8000-000000000015', 'd0000000-0004-4000-8000-0000000
 on conflict (id) do update set status = excluded.status, cnic_front_path = excluded.cnic_front_path, cnic_back_path = excluded.cnic_back_path;
 
 -- 4. Gigs (10) and Bids (20)
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000001', 'd0000000-0002-4000-8000-000000000001', 'Intimate rooftop Mehndi in Clifton', 'Weddings', '2026-12-16'::date, 'Karachi', 6, 100000, 140000, 'Looking for documentary coverage for 180 guests with natural warm lantern lighting.', '2026-12-10T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000002', 'd0000000-0002-4000-8000-000000000002', 'Two-day Barat & Walima in Gulberg', 'Weddings', '2026-12-20'::date, 'Lahore', 12, 170000, 230000, 'Family-focused coverage across two evenings with both candid and formal family group portraits.', '2026-12-12T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000003', 'd0000000-0002-4000-8000-000000000003', 'Outdoor Nikah ceremony in F-7', 'Weddings', '2026-12-19'::date, 'Islamabad', 5, 90000, 130000, 'Afternoon garden Nikah with 120 guests. Natural light portraits in the courtyard.', '2026-12-11T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000004', 'd0000000-0003-4000-8000-000000000001', 'Winter bridal lookbook campaign', 'Editorial', '2026-12-15'::date, 'Karachi', 8, 150000, 220000, 'Full-day heritage courtyard editorial shoot for a 14-piece bridal collection.', '2026-12-05T23:59:59Z'::timestamptz, 'awarded'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000005', 'd0000000-0002-4000-8000-000000000004', 'Annual fintech leadership forum', 'Corporate', '2026-12-22'::date, 'Karachi', 7, 90000, 130000, 'Keynote speakers, panel discussions, and executive headshots during breakout sessions.', '2026-12-15T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000006', 'd0000000-0002-4000-8000-000000000005', 'Haveli Qawali & Dholki night', 'Traditional events', '2026-12-18'::date, 'Lahore', 5, 80000, 120000, 'Traditional evening gathering in old Lahore with live musicians.', '2026-12-10T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000007', 'd0000000-0002-4000-8000-000000000003', 'Founder & design team portraits', 'Portraits', '2026-12-17'::date, 'Islamabad', 3, 45000, 70000, 'Clean natural light portraits for a 12-person architecture studio.', '2026-12-09T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000008', 'd0000000-0003-4000-8000-000000000001', 'Three-day destination wedding film', 'Weddings', '2026-12-27'::date, 'Lahore', 16, 250000, 350000, 'Seeking a dedicated cinematography team for a three-day family wedding.', '2026-12-18T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000009', 'd0000000-0002-4000-8000-000000000001', 'Family graduation garden dinner', 'Portraits', '2026-12-23'::date, 'Karachi', 3, 40000, 60000, 'Relaxed evening family portraits at home in DHA.', '2026-12-14T23:59:59Z'::timestamptz, 'open'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)
-values ('d0000000-0007-4000-8000-000000000010', 'd0000000-0002-4000-8000-000000000002', 'Autumn textile exhibition launch', 'Editorial', '2026-11-15'::date, 'Lahore', 4, 55000, 85000, 'Gallery opening and textile detail photography.', '2026-11-10T23:59:59Z'::timestamptz, 'closed'::public.gig_status)
-on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000001', 'd0000000-0007-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000102', 120000, 'Available on 16 Dec. Includes two photographers and 250 edited frames.', 'shortlisted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000002', 'd0000000-0007-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000002', 'd0000000-0005-4000-8000-000000000201', 95000, 'Can cover the full 6-hour Mehndi with classic and candid coverage.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000003', 'd0000000-0007-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000005', 'd0000000-0005-4000-8000-000000000501', 140000, 'Happy to offer our Mehndi highlight film and stills package.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000004', 'd0000000-0007-4000-8000-000000000002', 'd0000000-0004-4000-8000-000000000006', 'd0000000-0005-4000-8000-000000000602', 195000, 'Two-photographer fine art coverage across both days in Gulberg.', 'shortlisted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000005', 'd0000000-0007-4000-8000-000000000002', 'd0000000-0004-4000-8000-000000000008', 'd0000000-0005-4000-8000-000000000802', 175000, '12 years covering Lahore weddings; includes 520 edited photos.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000006', 'd0000000-0007-4000-8000-000000000003', 'd0000000-0004-4000-8000-000000000012', 'd0000000-0005-4000-8000-000000001202', 110000, 'Love F-7 garden Nikahs. Free on 19 Dec with two photographers.', 'shortlisted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000007', 'd0000000-0007-4000-8000-000000000003', 'd0000000-0004-4000-8000-000000000015', 'd0000000-0005-4000-8000-000000001502', 125000, 'Available for full afternoon and evening ceremony coverage.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000008', 'd0000000-0007-4000-8000-000000000004', 'd0000000-0004-4000-8000-000000000003', 'd0000000-0005-4000-8000-000000000302', 195000, 'Full editorial crew with lighting assistant and motion snippets.', 'awarded'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000009', 'd0000000-0007-4000-8000-000000000004', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000103', 210000, 'Natural light editorial coverage with medium-format look.', 'rejected'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000010', 'd0000000-0007-4000-8000-000000000005', 'd0000000-0004-4000-8000-000000000004', 'd0000000-0005-4000-8000-000000000402', 115000, 'Two corporate photographers with fast 7-day turnaround.', 'shortlisted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000011', 'd0000000-0007-4000-8000-000000000005', 'd0000000-0004-4000-8000-000000000015', 'd0000000-0005-4000-8000-000000001501', 110000, 'Can travel to Karachi; includes same-evening press selects.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000012', 'd0000000-0007-4000-8000-000000000006', 'd0000000-0004-4000-8000-000000000007', 'd0000000-0005-4000-8000-000000000701', 120000, 'Experienced with low-light Qawali audio and multi-cam video.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000013', 'd0000000-0007-4000-8000-000000000006', 'd0000000-0004-4000-8000-000000000008', 'd0000000-0005-4000-8000-000000000801', 90000, 'Old Lahore haveli specialist; 6 hours coverage.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000014', 'd0000000-0007-4000-8000-000000000007', 'd0000000-0004-4000-8000-000000000014', 'd0000000-0005-4000-8000-000000001401', 65000, 'Editorial portrait session tailored for architecture studios.', 'shortlisted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000015', 'd0000000-0007-4000-8000-000000000007', 'd0000000-0004-4000-8000-000000000012', 'd0000000-0005-4000-8000-000000001201', 48000, 'Natural daylight portraits on location.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000016', 'd0000000-0007-4000-8000-000000000008', 'd0000000-0004-4000-8000-000000000007', 'd0000000-0005-4000-8000-000000000702', 290000, 'Three-person documentary film crew based in Lahore.', 'shortlisted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000017', 'd0000000-0007-4000-8000-000000000008', 'd0000000-0004-4000-8000-000000000013', 'd0000000-0005-4000-8000-000000001302', 280000, 'Available to travel from Islamabad with full 4K cinema rig.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000018', 'd0000000-0007-4000-8000-000000000009', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000101', 45000, '2-hour DHA home garden session, 45 edited photos in 10 days.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000019', 'd0000000-0007-4000-8000-000000000009', 'd0000000-0004-4000-8000-000000000004', 'd0000000-0005-4000-8000-000000000401', 42000, 'Portable soft lighting for evening garden family portraits.', 'submitted'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
-insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)
-values ('d0000000-0008-4000-8000-000000000020', 'd0000000-0007-4000-8000-000000000010', 'd0000000-0004-4000-8000-000000000009', 'd0000000-0005-4000-8000-000000000901', 55000, 'Half-day lookbook and gallery coverage.', 'rejected'::public.bid_status)
-on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000001', 'd0000000-0002-4000-8000-000000000001', 'Intimate rooftop Mehndi in Clifton', 'Weddings', '2026-12-16'::date, 'Karachi', 6, 100000, 140000, 'Looking for documentary coverage for 180 guests with natural warm lantern lighting.', '2026-12-10T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-20T09:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000002', 'd0000000-0002-4000-8000-000000000002', 'Two-day Barat & Walima in Gulberg', 'Weddings', '2026-12-20'::date, 'Lahore', 12, 170000, 230000, 'Family-focused coverage across two evenings with both candid and formal family group portraits.', '2026-12-12T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-21T10:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000003', 'd0000000-0002-4000-8000-000000000003', 'Outdoor Nikah ceremony in F-7', 'Weddings', '2026-12-19'::date, 'Islamabad', 5, 90000, 130000, 'Afternoon garden Nikah with 120 guests. Natural light portraits in the courtyard.', '2026-12-11T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-22T08:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000004', 'd0000000-0003-4000-8000-000000000001', 'Winter bridal lookbook campaign', 'Editorial', '2026-12-15'::date, 'Karachi', 8, 150000, 220000, 'Full-day heritage courtyard editorial shoot for a 14-piece bridal collection.', '2026-12-05T23:59:59Z'::timestamptz, 'awarded'::public.gig_status, '2026-11-15T11:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000005', 'd0000000-0002-4000-8000-000000000004', 'Annual fintech leadership forum', 'Corporate', '2026-12-22'::date, 'Karachi', 7, 90000, 130000, 'Keynote speakers, panel discussions, and executive headshots during breakout sessions.', '2026-12-15T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-23T09:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000006', 'd0000000-0002-4000-8000-000000000005', 'Haveli Qawali & Dholki night', 'Traditional events', '2026-12-18'::date, 'Lahore', 5, 80000, 120000, 'Traditional evening gathering in old Lahore with live musicians.', '2026-12-10T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-24T12:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000007', 'd0000000-0002-4000-8000-000000000003', 'Founder & design team portraits', 'Portraits', '2026-12-17'::date, 'Islamabad', 3, 45000, 70000, 'Clean natural light portraits for a 12-person architecture studio.', '2026-12-09T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-25T10:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000008', 'd0000000-0003-4000-8000-000000000001', 'Three-day destination wedding film', 'Weddings', '2026-12-27'::date, 'Lahore', 16, 250000, 350000, 'Seeking a dedicated cinematography team for a three-day family wedding.', '2026-12-18T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-26T14:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000009', 'd0000000-0002-4000-8000-000000000001', 'Family graduation garden dinner', 'Portraits', '2026-12-23'::date, 'Karachi', 3, 40000, 60000, 'Relaxed evening family portraits at home in DHA.', '2026-12-14T23:59:59Z'::timestamptz, 'open'::public.gig_status, '2026-11-27T11:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)
+values ('d0000000-0007-4000-8000-000000000010', 'd0000000-0002-4000-8000-000000000002', 'Autumn textile exhibition launch', 'Editorial', '2026-11-15'::date, 'Lahore', 4, 55000, 85000, 'Gallery opening and textile detail photography.', '2026-11-10T23:59:59Z'::timestamptz, 'closed'::public.gig_status, '2026-11-01T09:00:00Z'::timestamptz)
+on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000001', 'd0000000-0007-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000102', 120000, 'Available on 16 Dec. Includes two photographers and 250 edited frames.', 'shortlisted'::public.bid_status, '2026-11-20T09:40:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000002', 'd0000000-0007-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000002', 'd0000000-0005-4000-8000-000000000201', 95000, 'Can cover the full 6-hour Mehndi with classic and candid coverage.', 'submitted'::public.bid_status, '2026-11-20T12:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000003', 'd0000000-0007-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000005', 'd0000000-0005-4000-8000-000000000501', 140000, 'Happy to offer our Mehndi highlight film and stills package.', 'submitted'::public.bid_status, '2026-11-20T15:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000004', 'd0000000-0007-4000-8000-000000000002', 'd0000000-0004-4000-8000-000000000006', 'd0000000-0005-4000-8000-000000000602', 195000, 'Two-photographer fine art coverage across both days in Gulberg.', 'shortlisted'::public.bid_status, '2026-11-21T11:30:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000005', 'd0000000-0007-4000-8000-000000000002', 'd0000000-0004-4000-8000-000000000008', 'd0000000-0005-4000-8000-000000000802', 175000, '12 years covering Lahore weddings; includes 520 edited photos.', 'submitted'::public.bid_status, '2026-11-21T16:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000006', 'd0000000-0007-4000-8000-000000000003', 'd0000000-0004-4000-8000-000000000012', 'd0000000-0005-4000-8000-000000001202', 110000, 'Love F-7 garden Nikahs. Free on 19 Dec with two photographers.', 'shortlisted'::public.bid_status, '2026-11-22T09:15:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000007', 'd0000000-0007-4000-8000-000000000003', 'd0000000-0004-4000-8000-000000000015', 'd0000000-0005-4000-8000-000000001502', 125000, 'Available for full afternoon and evening ceremony coverage.', 'submitted'::public.bid_status, '2026-11-22T12:30:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000008', 'd0000000-0007-4000-8000-000000000004', 'd0000000-0004-4000-8000-000000000003', 'd0000000-0005-4000-8000-000000000302', 195000, 'Full editorial crew with lighting assistant and motion snippets.', 'awarded'::public.bid_status, '2026-11-15T12:20:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000009', 'd0000000-0007-4000-8000-000000000004', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000103', 210000, 'Natural light editorial coverage with medium-format look.', 'rejected'::public.bid_status, '2026-11-15T13:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000010', 'd0000000-0007-4000-8000-000000000005', 'd0000000-0004-4000-8000-000000000004', 'd0000000-0005-4000-8000-000000000402', 115000, 'Two corporate photographers with fast 7-day turnaround.', 'shortlisted'::public.bid_status, '2026-11-23T11:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000011', 'd0000000-0007-4000-8000-000000000005', 'd0000000-0004-4000-8000-000000000015', 'd0000000-0005-4000-8000-000000001501', 110000, 'Can travel to Karachi; includes same-evening press selects.', 'submitted'::public.bid_status, '2026-11-23T14:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000012', 'd0000000-0007-4000-8000-000000000006', 'd0000000-0004-4000-8000-000000000007', 'd0000000-0005-4000-8000-000000000701', 120000, 'Experienced with low-light Qawali audio and multi-cam video.', 'submitted'::public.bid_status, '2026-11-24T15:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000013', 'd0000000-0007-4000-8000-000000000006', 'd0000000-0004-4000-8000-000000000008', 'd0000000-0005-4000-8000-000000000801', 90000, 'Old Lahore haveli specialist; 6 hours coverage.', 'submitted'::public.bid_status, '2026-11-24T18:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000014', 'd0000000-0007-4000-8000-000000000007', 'd0000000-0004-4000-8000-000000000014', 'd0000000-0005-4000-8000-000000001401', 65000, 'Editorial portrait session tailored for architecture studios.', 'shortlisted'::public.bid_status, '2026-11-25T12:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000015', 'd0000000-0007-4000-8000-000000000007', 'd0000000-0004-4000-8000-000000000012', 'd0000000-0005-4000-8000-000000001201', 48000, 'Natural daylight portraits on location.', 'submitted'::public.bid_status, '2026-11-25T13:30:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000016', 'd0000000-0007-4000-8000-000000000008', 'd0000000-0004-4000-8000-000000000007', 'd0000000-0005-4000-8000-000000000702', 290000, 'Three-person documentary film crew based in Lahore.', 'shortlisted'::public.bid_status, '2026-11-26T16:30:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000017', 'd0000000-0007-4000-8000-000000000008', 'd0000000-0004-4000-8000-000000000013', 'd0000000-0005-4000-8000-000000001302', 280000, 'Available to travel from Islamabad with full 4K cinema rig.', 'submitted'::public.bid_status, '2026-11-26T20:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000018', 'd0000000-0007-4000-8000-000000000009', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000101', 45000, '2-hour DHA home garden session, 45 edited photos in 10 days.', 'submitted'::public.bid_status, '2026-11-27T11:45:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000019', 'd0000000-0007-4000-8000-000000000009', 'd0000000-0004-4000-8000-000000000004', 'd0000000-0005-4000-8000-000000000401', 42000, 'Portable soft lighting for evening garden family portraits.', 'submitted'::public.bid_status, '2026-11-27T14:30:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
+insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)
+values ('d0000000-0008-4000-8000-000000000020', 'd0000000-0007-4000-8000-000000000010', 'd0000000-0004-4000-8000-000000000009', 'd0000000-0005-4000-8000-000000000901', 55000, 'Half-day lookbook and gallery coverage.', 'rejected'::public.bid_status, '2026-11-01T13:00:00Z'::timestamptz)
+on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;
 
 -- 5. Bookings and Reviews
 insert into public.bookings (id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, requirements, status, source_gig_id)
@@ -707,6 +707,36 @@ values ('d0000000-0009-4000-8000-000000000113', 'd0000000-0002-4000-8000-0000000
 on conflict (id) do nothing;
 insert into public.reviews (id, booking_id, reviewer_id, photographer_id, rating, comment)
 values ('d0000000-0010-4000-8000-000000000013', 'd0000000-0009-4000-8000-000000000113', 'd0000000-0002-4000-8000-000000000004', 'd0000000-0004-4000-8000-000000000015', 4, 'Haris delivered press selects the same night as promised.')
+on conflict (booking_id) do update set rating = excluded.rating, comment = excluded.comment;
+insert into public.bookings (id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, requirements, status, source_gig_id)
+values ('d0000000-0009-4000-8000-000000000114', 'd0000000-0002-4000-8000-000000000002', 'd0000000-0004-4000-8000-000000000001', 'd0000000-0005-4000-8000-000000000102', 'Weddings', '2026-09-18'::date, '19:00:00'::time, 'DHA Phase 5, Karachi', 6, 200, 120000, 'Mehndi documentary coverage.', 'completed'::public.booking_status, null)
+on conflict (id) do nothing;
+insert into public.reviews (id, booking_id, reviewer_id, photographer_id, rating, comment)
+values ('d0000000-0010-4000-8000-000000000014', 'd0000000-0009-4000-8000-000000000114', 'd0000000-0002-4000-8000-000000000002', 'd0000000-0004-4000-8000-000000000001', 5, 'Every frame felt honest and unforced. Delivered ahead of schedule.')
+on conflict (booking_id) do update set rating = excluded.rating, comment = excluded.comment;
+insert into public.bookings (id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, requirements, status, source_gig_id)
+values ('d0000000-0009-4000-8000-000000000115', 'd0000000-0002-4000-8000-000000000005', 'd0000000-0004-4000-8000-000000000002', 'd0000000-0005-4000-8000-000000000201', 'Weddings', '2026-09-21'::date, '18:30:00'::time, 'PECHS, Karachi', 5, 180, 85000, 'Nikah and dinner.', 'completed'::public.booking_status, null)
+on conflict (id) do nothing;
+insert into public.reviews (id, booking_id, reviewer_id, photographer_id, rating, comment)
+values ('d0000000-0010-4000-8000-000000000015', 'd0000000-0009-4000-8000-000000000115', 'd0000000-0002-4000-8000-000000000005', 'd0000000-0004-4000-8000-000000000002', 4, 'Reliable coverage and clear communication throughout the evening.')
+on conflict (booking_id) do update set rating = excluded.rating, comment = excluded.comment;
+insert into public.bookings (id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, requirements, status, source_gig_id)
+values ('d0000000-0009-4000-8000-000000000116', 'd0000000-0002-4000-8000-000000000003', 'd0000000-0004-4000-8000-000000000006', 'd0000000-0005-4000-8000-000000000601', 'Weddings', '2026-09-25'::date, '15:00:00'::time, 'Model Town, Lahore', 4, 120, 70000, 'Garden Nikah portraits.', 'completed'::public.booking_status, null)
+on conflict (id) do nothing;
+insert into public.reviews (id, booking_id, reviewer_id, photographer_id, rating, comment)
+values ('d0000000-0010-4000-8000-000000000016', 'd0000000-0009-4000-8000-000000000116', 'd0000000-0002-4000-8000-000000000003', 'd0000000-0004-4000-8000-000000000006', 5, 'Natural light portraits came out timeless and balanced.')
+on conflict (booking_id) do update set rating = excluded.rating, comment = excluded.comment;
+insert into public.bookings (id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, requirements, status, source_gig_id)
+values ('d0000000-0009-4000-8000-000000000117', 'd0000000-0003-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000003', 'd0000000-0005-4000-8000-000000000301', 'Editorial', '2026-09-28'::date, '10:00:00'::time, 'Clifton, Karachi', 4, 15, 95000, 'Autumn capsule lookbook.', 'completed'::public.booking_status, null)
+on conflict (id) do nothing;
+insert into public.reviews (id, booking_id, reviewer_id, photographer_id, rating, comment)
+values ('d0000000-0010-4000-8000-000000000017', 'd0000000-0009-4000-8000-000000000117', 'd0000000-0003-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000003', 4, 'Thoughtful framing and crisp editorial turnaround for our launch.')
+on conflict (booking_id) do update set rating = excluded.rating, comment = excluded.comment;
+insert into public.bookings (id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, requirements, status, source_gig_id)
+values ('d0000000-0009-4000-8000-000000000118', 'd0000000-0002-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000012', 'd0000000-0005-4000-8000-000000001202', 'Weddings', '2026-10-02'::date, '16:00:00'::time, 'F-7/2, Islamabad', 6, 140, 110000, 'Intimate lawn Nikah.', 'completed'::public.booking_status, null)
+on conflict (id) do nothing;
+insert into public.reviews (id, booking_id, reviewer_id, photographer_id, rating, comment)
+values ('d0000000-0010-4000-8000-000000000018', 'd0000000-0009-4000-8000-000000000118', 'd0000000-0002-4000-8000-000000000001', 'd0000000-0004-4000-8000-000000000012', 5, 'Calm direction with families and warm evening colour.')
 on conflict (booking_id) do update set rating = excluded.rating, comment = excluded.comment;
 
 commit;

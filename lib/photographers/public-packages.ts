@@ -1,5 +1,4 @@
 import "server-only";
-import { MOCK_PHOTOGRAPHERS } from "@/lib/mock";
 import { partyName } from "@/lib/profiles/display";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +10,7 @@ import type {
   PlaceholderTone,
   PortfolioItem,
 } from "@/lib/types";
+import { formatResponseTimeHours } from "@/lib/validators/gigs";
 import {
   formatDeliveryDays,
   parsePackageAddons,
@@ -263,6 +263,7 @@ export async function loadPublicPhotographerWithPackages(
     let fullName = "Momnt photographer";
     let city = "Pakistan";
     let avatarSrc: string | undefined;
+    let replyTime = "within a day";
     const reviewerNames = new Map<string, string | null>();
 
     try {
@@ -276,10 +277,17 @@ export async function loadPublicPhotographerWithPackages(
       );
 
       const idsToLookup = Array.from(new Set([idOrSlug, ...reviewerIds]));
-      const { data: profileRows } = await admin
-        .from("profiles")
-        .select("id, full_name, city, avatar_url")
-        .in("id", idsToLookup);
+      const [{ data: profileRows }, { data: bidRows }] = await Promise.all([
+        admin
+          .from("profiles")
+          .select("id, full_name, city, avatar_url")
+          .in("id", idsToLookup),
+        admin
+          .from("bids")
+          .select("created_at, gigs(created_at)")
+          .eq("photographer_id", idOrSlug)
+          .limit(20),
+      ]);
 
       for (const row of profileRows ?? []) {
         if (row.id === idOrSlug) {
@@ -288,6 +296,23 @@ export async function loadPublicPhotographerWithPackages(
           avatarSrc = row.avatar_url ?? undefined;
         }
         reviewerNames.set(row.id, row.full_name);
+      }
+
+      const responseHours: number[] = [];
+      for (const bid of bidRows ?? []) {
+        const gigRow = Array.isArray(bid.gigs) ? bid.gigs[0] : bid.gigs;
+        if (!gigRow?.created_at) continue;
+        const diffMs =
+          new Date(bid.created_at).getTime() -
+          new Date(gigRow.created_at).getTime();
+        if (diffMs >= 0 && diffMs <= 1000 * 60 * 60 * 24 * 30) {
+          responseHours.push(diffMs / (1000 * 60 * 60));
+        }
+      }
+      if (responseHours.length > 0) {
+        const avg =
+          responseHours.reduce((sum, h) => sum + h, 0) / responseHours.length;
+        replyTime = formatResponseTimeHours(avg).toLowerCase();
       }
     } catch {
       // Fallback if service role key is unavailable
@@ -352,7 +377,7 @@ export async function loadPublicPhotographerWithPackages(
       verified: isVerified,
       status: phRow.verification_status,
       rating: averageRating,
-      replyTime: "within the hour",
+      replyTime,
       packages,
       portfolio,
       nextFree: nextFreeLabel,
@@ -370,29 +395,6 @@ export async function loadPublicPhotographerWithPackages(
     };
   }
 
-  // Legacy mock photographer lookup (only matches explicit mock IDs)
-  const mock =
-    MOCK_PHOTOGRAPHERS.find((p) => p.id === idOrSlug) ||
-    MOCK_PHOTOGRAPHERS.find((p) => p.id === `ph-${idOrSlug}`) ||
-    null;
-
-  if (!mock || !mock.verified) {
-    return null;
-  }
-
-  return {
-    ...mock,
-    availabilitySummary: mock.availabilitySummary ?? {
-      month: "December",
-      year: 2026,
-      daysCount: 31,
-      firstDayOffset: 1,
-      bookedDates: [4, 5, 11, 12, 19, 26],
-      defaultSelectedDate: 14,
-    },
-    reviewStats: mock.reviewStats ?? {
-      averageRating: mock.rating,
-      reviewCount: 3,
-    },
-  };
+  // Non-UUID IDs do not match any real photographer record.
+  return null;
 }

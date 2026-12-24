@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BookingCancelDialog } from "@/components/booking/BookingCancelDialog";
 import { EmptyState, PackageRow } from "@/components/patterns";
 import {
   Button,
@@ -56,6 +57,9 @@ export function RequestsClient({
     useState<EnrichedBookingItem[]>(initialBookings);
   const [proposingBooking, setProposingBooking] =
     useState<EnrichedBookingItem | null>(null);
+  const [rejectingBooking, setRejectingBooking] =
+    useState<EnrichedBookingItem | null>(null);
+  const [rejectError, setRejectError] = useState<string>("");
   const [proposedDate, setProposedDate] = useState<string>("");
   const [proposedPackageId, setProposedPackageId] = useState<string>("");
   const [proposalNote, setProposalNote] = useState<string>("");
@@ -83,13 +87,16 @@ export function RequestsClient({
 
   const handleTransition = (
     bk: EnrichedBookingItem,
-    nextStatus: "accepted" | "rejected"
+    nextStatus: "accepted" | "rejected",
+    note?: string | null
   ) => {
     setConflictAlert("");
+    setRejectError("");
     startMutating(async () => {
       const result = await transitionBookingStatus({
         booking_id: bk.id,
         next_status: nextStatus,
+        ...(nextStatus === "rejected" && note ? { note } : {}),
       });
 
       if (result.ok) {
@@ -99,6 +106,8 @@ export function RequestsClient({
               ? {
                   ...item,
                   status: result.status,
+                  proposalNote:
+                    nextStatus === "rejected" ? note ?? item.proposalNote : item.proposalNote,
                   proposedDate: null,
                   proposedDateLabel: null,
                   proposedPackageId: null,
@@ -107,6 +116,9 @@ export function RequestsClient({
               : item
           )
         );
+        if (nextStatus === "rejected") {
+          setRejectingBooking(null);
+        }
         setToast({
           variant: "verified",
           title:
@@ -114,6 +126,9 @@ export function RequestsClient({
           description: result.message,
         });
       } else {
+        if (nextStatus === "rejected") {
+          setRejectError(result.error);
+        }
         if (result.conflict) {
           setConflictAlert(result.error);
         }
@@ -339,7 +354,10 @@ export function RequestsClient({
                         variant="secondary"
                         size="sm"
                         disabled={isMutating}
-                        onClick={() => handleTransition(bk, "rejected")}
+                        onClick={() => {
+                          setRejectError("");
+                          setRejectingBooking(bk);
+                        }}
                       >
                         Decline
                       </Button>
@@ -383,6 +401,31 @@ export function RequestsClient({
           </div>
         </section>
       )}
+
+      {/* Optional Decline Reason Dialog */}
+      <BookingCancelDialog
+        key={rejectingBooking?.id ?? "reject-closed"}
+        open={Boolean(rejectingBooking)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRejectingBooking(null);
+            setRejectError("");
+          }
+        }}
+        mode="reject"
+        bookingLabel={
+          rejectingBooking
+            ? `${rejectingBooking.eventType} for ${rejectingBooking.clientName} (${rejectingBooking.eventDateLabel})`
+            : "this booking request"
+        }
+        loading={isMutating}
+        error={rejectError}
+        onConfirm={(note) => {
+          if (rejectingBooking) {
+            handleTransition(rejectingBooking, "rejected", note);
+          }
+        }}
+      />
 
       {/* Propose Alternative Date or Package Dialog */}
       <Dialog

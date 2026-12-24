@@ -150,30 +150,14 @@ export function BookingFormClient({
       return;
     }
 
-    // Legacy mock photographers (non-UUID IDs) keep the demo confirmation flow
     if (
       !UUID_REGEX.test(photographer.id) ||
       !selectedPackage?.id ||
       !UUID_REGEX.test(selectedPackage.id)
     ) {
-      const iso = parseFlexibleDateToIso(date) || "2026-12-14";
-      setCreatedBooking({
-        id: "demo-booking",
-        event_type: event,
-        event_date: iso,
-        start_time: "18:00:00",
-        location: venue,
-        duration_hours: Number(durationHours) || selectedPackage?.hours || 6,
-        guests: Number(guests) || 250,
-        budget: Number(budget) || previewPrice,
-        requirements: notes.trim() || null,
-        package_id: selectedPackage?.id || "demo-pkg",
-        package_name: selectedPackage?.name || "Coverage package",
-        price: previewPrice,
-        deposit_amount: depositAmount,
-        status: "requested",
-      });
-      setIsSubmitted(true);
+      setFormError(
+        "Select a valid photography package before sending your booking request."
+      );
       return;
     }
 
@@ -568,44 +552,51 @@ export function BookingFormClient({
                 </span>
               </div>
 
-              <div
-                role="radiogroup"
-                aria-labelledby="package-group-label"
-                className="space-y-2"
-              >
-                {photographer.packages.map((pkg, idx) => {
-                  const pkgKey = pkg.id || pkg.name || `pkg-${idx}`;
-                  const isSelected = selectedPackageId === pkgKey;
-                  const detailLine = `${pkg.hours} hours • ${pkg.photographers} ${
-                    pkg.photographers === 1 ? "photographer" : "photographers"
-                  }${
-                    pkg.editedPhotos > 0
-                      ? ` • ${pkg.editedPhotos} edited`
-                      : ` • ${pkg.deliveryTime}`
-                  }`;
+              {photographer.packages.length === 0 ? (
+                <p className="text-sm font-sans text-slate border border-[#CFCFCB] rounded-[2px] p-4">
+                  This photographer has not published any packages yet. Check
+                  back later or browse other verified photographers.
+                </p>
+              ) : (
+                <div
+                  role="radiogroup"
+                  aria-labelledby="package-group-label"
+                  className="space-y-2"
+                >
+                  {photographer.packages.map((pkg, idx) => {
+                    const pkgKey = pkg.id || pkg.name || `pkg-${idx}`;
+                    const isSelected = selectedPackageId === pkgKey;
+                    const detailLine = `${pkg.hours} hours • ${pkg.photographers} ${
+                      pkg.photographers === 1 ? "photographer" : "photographers"
+                    }${
+                      pkg.editedPhotos > 0
+                        ? ` • ${pkg.editedPhotos} edited`
+                        : ` • ${pkg.deliveryTime}`
+                    }`;
 
-                  return (
-                    <PackageRow
-                      key={pkgKey}
-                      name={pkg.name}
-                      detail={detailLine}
-                      price={pkg.price}
-                      selected={isSelected}
-                      onClick={() => {
-                        setSelectedPackageId(pkgKey);
-                        setDurationHours(String(pkg.hours));
-                        setBudget(String(pkg.price));
-                        if (errors.package) {
-                          setErrors((prev) => ({ ...prev, package: "" }));
-                        }
-                      }}
-                      role="radio"
-                      aria-checked={isSelected}
-                      className="border border-[#CFCFCB] rounded-[2px]"
-                    />
-                  );
-                })}
-              </div>
+                    return (
+                      <PackageRow
+                        key={pkgKey}
+                        name={pkg.name}
+                        detail={detailLine}
+                        price={pkg.price}
+                        selected={isSelected}
+                        onClick={() => {
+                          setSelectedPackageId(pkgKey);
+                          setDurationHours(String(pkg.hours));
+                          setBudget(String(pkg.price));
+                          if (errors.package) {
+                            setErrors((prev) => ({ ...prev, package: "" }));
+                          }
+                        }}
+                        role="radio"
+                        aria-checked={isSelected}
+                        className="border border-[#CFCFCB] rounded-[2px]"
+                      />
+                    );
+                  })}
+                </div>
+              )}
               {errors.package && (
                 <p className="text-xs text-alert font-sans mt-1">
                   {errors.package}
@@ -665,7 +656,7 @@ export function BookingFormClient({
                   {BOOKING_RULES_CONFIG.shortSummary}
                 </p>
                 <ul className="space-y-1 text-[11px] font-sans text-slate">
-                  {BOOKING_RULES_CONFIG.rules.slice(0, 2).map((rule) => (
+                  {BOOKING_RULES_CONFIG.rules.map((rule) => (
                     <li key={rule.id}>
                       <span className="font-medium text-midnight">
                         {rule.label}:
@@ -683,7 +674,9 @@ export function BookingFormClient({
                 size="lg"
                 className="w-full text-sm font-semibold"
                 loading={isPending}
-                disabled={isDateMarkedUnavailable}
+                disabled={
+                  isDateMarkedUnavailable || photographer.packages.length === 0
+                }
               >
                 Send request
               </Button>

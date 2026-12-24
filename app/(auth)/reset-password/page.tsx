@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { FormField } from "@/components/patterns";
-import { Button } from "@/components/ui";
+import { Button, Label, PasswordInput } from "@/components/ui";
 import { updatePassword } from "../actions";
 
 /**
@@ -46,21 +45,35 @@ export default function ResetPasswordPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        <FormField
-          id="reset-password"
-          label="New password"
-          error={passwordError}
-          inputProps={{
-            type: "password",
-            autoComplete: "new-password",
-            value: password,
-            onChange: (e) => {
+        <div className="space-y-1.5">
+          <Label htmlFor="reset-password">New password</Label>
+          <PasswordInput
+            id="reset-password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => {
               setPassword(e.target.value);
               if (passwordError) setPasswordError("");
-            },
-            placeholder: "At least 8 characters",
-          }}
-        />
+            }}
+            placeholder="At least 8 characters"
+            aria-invalid={Boolean(passwordError)}
+            aria-describedby={passwordError ? "reset-password-error" : undefined}
+            className={
+              passwordError
+                ? "border-alert focus-visible:outline-alert"
+                : undefined
+            }
+          />
+          {passwordError && (
+            <p
+              id="reset-password-error"
+              role="alert"
+              className="text-xs text-alert font-medium font-sans leading-tight mt-1"
+            >
+              {passwordError}
+            </p>
+          )}
+        </div>
 
         <div className="pt-2">
           <Button

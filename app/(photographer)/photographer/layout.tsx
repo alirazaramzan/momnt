@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { PortalLayout } from "@/components/layout";
+import { PortalSessionGuard } from "@/components/layout/PortalSessionGuard";
 import { PHOTOGRAPHER_NAV_ITEMS } from "@/components/layout/nav-config";
 import { Skeleton } from "@/components/ui";
 
@@ -17,13 +17,14 @@ export default function PhotographerLayout({
         </div>
       }
     >
-      <PortalLayout
+      <PortalSessionGuard
+        allowedRoles={["photographer"]}
+        portalPath="/photographer"
         portalName="Photographer"
-        portalPrefix="/photographer"
         navItems={PHOTOGRAPHER_NAV_ITEMS}
       >
         {children}
-      </PortalLayout>
+      </PortalSessionGuard>
     </Suspense>
   );
 }

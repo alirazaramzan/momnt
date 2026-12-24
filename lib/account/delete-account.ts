@@ -92,6 +92,7 @@ export async function deleteAccountAndData(
     ["avatars", userId],
     ["portfolio", userId],
     ["verification-docs", userId],
+    ["preview-lab", userId],
     ...(openGigs ?? []).map((gig): [string, string] => ["gig-references", gig.id]),
   ];
   for (const [bucket, folder] of folders) {

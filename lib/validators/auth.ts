@@ -23,20 +23,39 @@ const newPassword = z
   .min(8, { error: NEW_PASSWORD_MESSAGE })
   .max(72, { error: "Use a password of 72 characters or fewer" });
 
-export const signUpSchema = z.object({
-  full_name: z
-    .string({ error: "Enter your full name" })
-    .trim()
-    .min(2, { error: "Enter your full name" })
-    .max(120, { error: "Use 120 characters or fewer" }),
-  email,
-  password: newPassword,
-  role: z.enum(SIGNUP_ROLES, { error: "Choose how you are joining" }),
-});
+export const signUpSchema = z
+  .object({
+    full_name: z
+      .string({ error: "Enter your full name" })
+      .trim()
+      .min(2, { error: "Enter your full name" })
+      .max(120, { error: "Use 120 characters or fewer" }),
+    email,
+    password: newPassword,
+    role: z.enum(SIGNUP_ROLES, { error: "Choose how you are joining" }),
+    business_name: z
+      .string()
+      .trim()
+      .max(120, { error: "Use 120 characters or fewer" })
+      .optional(),
+    next: z.string().max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role === "agency") {
+      if (!data.business_name || data.business_name.trim().length < 2) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["business_name"],
+          message: "Enter your agency or business name",
+        });
+      }
+    }
+  });
 
 export const signInSchema = z.object({
   email,
   password: z.string({ error: "Enter your password" }).min(1, { error: "Enter your password" }),
+  next: z.string().max(500).optional(),
 });
 
 export const passwordResetRequestSchema = z.object({ email });

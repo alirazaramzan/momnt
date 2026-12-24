@@ -426,51 +426,51 @@ const PHOTOGRAPHERS: SeedPhotographer[] = [
   },
 ];
 
-// 10 Gigs with bids
+// 10 Gigs with bids (explicit created_at so bids.created_at - gigs.created_at yields realistic response times)
 const GIGS = [
-  { id: uid("0007", 1), client_id: CLIENTS[0].id, title: "Intimate rooftop Mehndi in Clifton", event_type: "Weddings", event_date: "2026-12-16", city: "Karachi", hours: 6, budget_min: 100000, budget_max: 140000, description: "Looking for documentary coverage for 180 guests with natural warm lantern lighting.", bid_deadline: "2026-12-10T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 2), client_id: CLIENTS[1].id, title: "Two-day Barat & Walima in Gulberg", event_type: "Weddings", event_date: "2026-12-20", city: "Lahore", hours: 12, budget_min: 170000, budget_max: 230000, description: "Family-focused coverage across two evenings with both candid and formal family group portraits.", bid_deadline: "2026-12-12T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 3), client_id: CLIENTS[2].id, title: "Outdoor Nikah ceremony in F-7", event_type: "Weddings", event_date: "2026-12-19", city: "Islamabad", hours: 5, budget_min: 90000, budget_max: 130000, description: "Afternoon garden Nikah with 120 guests. Natural light portraits in the courtyard.", bid_deadline: "2026-12-11T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 4), client_id: AGENCY.id, title: "Winter bridal lookbook campaign", event_type: "Editorial", event_date: "2026-12-15", city: "Karachi", hours: 8, budget_min: 150000, budget_max: 220000, description: "Full-day heritage courtyard editorial shoot for a 14-piece bridal collection.", bid_deadline: "2026-12-05T23:59:59Z", status: "awarded" as const },
-  { id: uid("0007", 5), client_id: CLIENTS[3].id, title: "Annual fintech leadership forum", event_type: "Corporate", event_date: "2026-12-22", city: "Karachi", hours: 7, budget_min: 90000, budget_max: 130000, description: "Keynote speakers, panel discussions, and executive headshots during breakout sessions.", bid_deadline: "2026-12-15T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 6), client_id: CLIENTS[4].id, title: "Haveli Qawali & Dholki night", event_type: "Traditional events", event_date: "2026-12-18", city: "Lahore", hours: 5, budget_min: 80000, budget_max: 120000, description: "Traditional evening gathering in old Lahore with live musicians.", bid_deadline: "2026-12-10T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 7), client_id: CLIENTS[2].id, title: "Founder & design team portraits", event_type: "Portraits", event_date: "2026-12-17", city: "Islamabad", hours: 3, budget_min: 45000, budget_max: 70000, description: "Clean natural light portraits for a 12-person architecture studio.", bid_deadline: "2026-12-09T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 8), client_id: AGENCY.id, title: "Three-day destination wedding film", event_type: "Weddings", event_date: "2026-12-27", city: "Lahore", hours: 16, budget_min: 250000, budget_max: 350000, description: "Seeking a dedicated cinematography team for a three-day family wedding.", bid_deadline: "2026-12-18T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 9), client_id: CLIENTS[0].id, title: "Family graduation garden dinner", event_type: "Portraits", event_date: "2026-12-23", city: "Karachi", hours: 3, budget_min: 40000, budget_max: 60000, description: "Relaxed evening family portraits at home in DHA.", bid_deadline: "2026-12-14T23:59:59Z", status: "open" as const },
-  { id: uid("0007", 10), client_id: CLIENTS[1].id, title: "Autumn textile exhibition launch", event_type: "Editorial", event_date: "2026-11-15", city: "Lahore", hours: 4, budget_min: 55000, budget_max: 85000, description: "Gallery opening and textile detail photography.", bid_deadline: "2026-11-10T23:59:59Z", status: "closed" as const },
+  { id: uid("0007", 1), client_id: CLIENTS[0].id, title: "Intimate rooftop Mehndi in Clifton", event_type: "Weddings", event_date: "2026-12-16", city: "Karachi", hours: 6, budget_min: 100000, budget_max: 140000, description: "Looking for documentary coverage for 180 guests with natural warm lantern lighting.", bid_deadline: "2026-12-10T23:59:59Z", status: "open" as const, created_at: "2026-11-20T09:00:00Z" },
+  { id: uid("0007", 2), client_id: CLIENTS[1].id, title: "Two-day Barat & Walima in Gulberg", event_type: "Weddings", event_date: "2026-12-20", city: "Lahore", hours: 12, budget_min: 170000, budget_max: 230000, description: "Family-focused coverage across two evenings with both candid and formal family group portraits.", bid_deadline: "2026-12-12T23:59:59Z", status: "open" as const, created_at: "2026-11-21T10:00:00Z" },
+  { id: uid("0007", 3), client_id: CLIENTS[2].id, title: "Outdoor Nikah ceremony in F-7", event_type: "Weddings", event_date: "2026-12-19", city: "Islamabad", hours: 5, budget_min: 90000, budget_max: 130000, description: "Afternoon garden Nikah with 120 guests. Natural light portraits in the courtyard.", bid_deadline: "2026-12-11T23:59:59Z", status: "open" as const, created_at: "2026-11-22T08:00:00Z" },
+  { id: uid("0007", 4), client_id: AGENCY.id, title: "Winter bridal lookbook campaign", event_type: "Editorial", event_date: "2026-12-15", city: "Karachi", hours: 8, budget_min: 150000, budget_max: 220000, description: "Full-day heritage courtyard editorial shoot for a 14-piece bridal collection.", bid_deadline: "2026-12-05T23:59:59Z", status: "awarded" as const, created_at: "2026-11-15T11:00:00Z" },
+  { id: uid("0007", 5), client_id: CLIENTS[3].id, title: "Annual fintech leadership forum", event_type: "Corporate", event_date: "2026-12-22", city: "Karachi", hours: 7, budget_min: 90000, budget_max: 130000, description: "Keynote speakers, panel discussions, and executive headshots during breakout sessions.", bid_deadline: "2026-12-15T23:59:59Z", status: "open" as const, created_at: "2026-11-23T09:00:00Z" },
+  { id: uid("0007", 6), client_id: CLIENTS[4].id, title: "Haveli Qawali & Dholki night", event_type: "Traditional events", event_date: "2026-12-18", city: "Lahore", hours: 5, budget_min: 80000, budget_max: 120000, description: "Traditional evening gathering in old Lahore with live musicians.", bid_deadline: "2026-12-10T23:59:59Z", status: "open" as const, created_at: "2026-11-24T12:00:00Z" },
+  { id: uid("0007", 7), client_id: CLIENTS[2].id, title: "Founder & design team portraits", event_type: "Portraits", event_date: "2026-12-17", city: "Islamabad", hours: 3, budget_min: 45000, budget_max: 70000, description: "Clean natural light portraits for a 12-person architecture studio.", bid_deadline: "2026-12-09T23:59:59Z", status: "open" as const, created_at: "2026-11-25T10:00:00Z" },
+  { id: uid("0007", 8), client_id: AGENCY.id, title: "Three-day destination wedding film", event_type: "Weddings", event_date: "2026-12-27", city: "Lahore", hours: 16, budget_min: 250000, budget_max: 350000, description: "Seeking a dedicated cinematography team for a three-day family wedding.", bid_deadline: "2026-12-18T23:59:59Z", status: "open" as const, created_at: "2026-11-26T14:00:00Z" },
+  { id: uid("0007", 9), client_id: CLIENTS[0].id, title: "Family graduation garden dinner", event_type: "Portraits", event_date: "2026-12-23", city: "Karachi", hours: 3, budget_min: 40000, budget_max: 60000, description: "Relaxed evening family portraits at home in DHA.", bid_deadline: "2026-12-14T23:59:59Z", status: "open" as const, created_at: "2026-11-27T11:00:00Z" },
+  { id: uid("0007", 10), client_id: CLIENTS[1].id, title: "Autumn textile exhibition launch", event_type: "Editorial", event_date: "2026-11-15", city: "Lahore", hours: 4, budget_min: 55000, budget_max: 85000, description: "Gallery opening and textile detail photography.", bid_deadline: "2026-11-10T23:59:59Z", status: "closed" as const, created_at: "2026-11-01T09:00:00Z" },
 ];
 
 const BIDS = [
-  // Gig 1
-  { id: uid("0008", 1), gig_id: GIGS[0].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[1].id, price: 120000, status: "shortlisted" as const, message: "Available on 16 Dec. Includes two photographers and 250 edited frames." },
-  { id: uid("0008", 2), gig_id: GIGS[0].id, photographer_id: PHOTOGRAPHERS[1].id, package_id: PHOTOGRAPHERS[1].packages[0].id, price: 95000, status: "submitted" as const, message: "Can cover the full 6-hour Mehndi with classic and candid coverage." },
-  { id: uid("0008", 3), gig_id: GIGS[0].id, photographer_id: PHOTOGRAPHERS[4].id, package_id: PHOTOGRAPHERS[4].packages[0].id, price: 140000, status: "submitted" as const, message: "Happy to offer our Mehndi highlight film and stills package." },
-  // Gig 2
-  { id: uid("0008", 4), gig_id: GIGS[1].id, photographer_id: PHOTOGRAPHERS[5].id, package_id: PHOTOGRAPHERS[5].packages[1].id, price: 195000, status: "shortlisted" as const, message: "Two-photographer fine art coverage across both days in Gulberg." },
-  { id: uid("0008", 5), gig_id: GIGS[1].id, photographer_id: PHOTOGRAPHERS[7].id, package_id: PHOTOGRAPHERS[7].packages[1].id, price: 175000, status: "submitted" as const, message: "12 years covering Lahore weddings; includes 520 edited photos." },
-  // Gig 3
-  { id: uid("0008", 6), gig_id: GIGS[2].id, photographer_id: PHOTOGRAPHERS[11].id, package_id: PHOTOGRAPHERS[11].packages[1].id, price: 110000, status: "shortlisted" as const, message: "Love F-7 garden Nikahs. Free on 19 Dec with two photographers." },
-  { id: uid("0008", 7), gig_id: GIGS[2].id, photographer_id: PHOTOGRAPHERS[14].id, package_id: PHOTOGRAPHERS[14].packages[1].id, price: 125000, status: "submitted" as const, message: "Available for full afternoon and evening ceremony coverage." },
-  // Gig 4 (awarded to Zainab Raza)
-  { id: uid("0008", 8), gig_id: GIGS[3].id, photographer_id: PHOTOGRAPHERS[2].id, package_id: PHOTOGRAPHERS[2].packages[1].id, price: 195000, status: "awarded" as const, message: "Full editorial crew with lighting assistant and motion snippets." },
-  { id: uid("0008", 9), gig_id: GIGS[3].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[2].id, price: 210000, status: "rejected" as const, message: "Natural light editorial coverage with medium-format look." },
-  // Gig 5
-  { id: uid("0008", 10), gig_id: GIGS[4].id, photographer_id: PHOTOGRAPHERS[3].id, package_id: PHOTOGRAPHERS[3].packages[1].id, price: 115000, status: "shortlisted" as const, message: "Two corporate photographers with fast 7-day turnaround." },
-  { id: uid("0008", 11), gig_id: GIGS[4].id, photographer_id: PHOTOGRAPHERS[14].id, package_id: PHOTOGRAPHERS[14].packages[0].id, price: 110000, status: "submitted" as const, message: "Can travel to Karachi; includes same-evening press selects." },
-  // Gig 6
-  { id: uid("0008", 12), gig_id: GIGS[5].id, photographer_id: PHOTOGRAPHERS[6].id, package_id: PHOTOGRAPHERS[6].packages[0].id, price: 120000, status: "submitted" as const, message: "Experienced with low-light Qawali audio and multi-cam video." },
-  { id: uid("0008", 13), gig_id: GIGS[5].id, photographer_id: PHOTOGRAPHERS[7].id, package_id: PHOTOGRAPHERS[7].packages[0].id, price: 90000, status: "submitted" as const, message: "Old Lahore haveli specialist; 6 hours coverage." },
-  // Gig 7
-  { id: uid("0008", 14), gig_id: GIGS[6].id, photographer_id: PHOTOGRAPHERS[13].id, package_id: PHOTOGRAPHERS[13].packages[0].id, price: 65000, status: "shortlisted" as const, message: "Editorial portrait session tailored for architecture studios." },
-  { id: uid("0008", 15), gig_id: GIGS[6].id, photographer_id: PHOTOGRAPHERS[11].id, package_id: PHOTOGRAPHERS[11].packages[0].id, price: 48000, status: "submitted" as const, message: "Natural daylight portraits on location." },
-  // Gig 8
-  { id: uid("0008", 16), gig_id: GIGS[7].id, photographer_id: PHOTOGRAPHERS[6].id, package_id: PHOTOGRAPHERS[6].packages[1].id, price: 290000, status: "shortlisted" as const, message: "Three-person documentary film crew based in Lahore." },
-  { id: uid("0008", 17), gig_id: GIGS[7].id, photographer_id: PHOTOGRAPHERS[12].id, package_id: PHOTOGRAPHERS[12].packages[1].id, price: 280000, status: "submitted" as const, message: "Available to travel from Islamabad with full 4K cinema rig." },
-  // Gig 9
-  { id: uid("0008", 18), gig_id: GIGS[8].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[0].id, price: 45000, status: "submitted" as const, message: "2-hour DHA home garden session, 45 edited photos in 10 days." },
-  { id: uid("0008", 19), gig_id: GIGS[8].id, photographer_id: PHOTOGRAPHERS[3].id, package_id: PHOTOGRAPHERS[3].packages[0].id, price: 42000, status: "submitted" as const, message: "Portable soft lighting for evening garden family portraits." },
-  // Gig 10
-  { id: uid("0008", 20), gig_id: GIGS[9].id, photographer_id: PHOTOGRAPHERS[8].id, package_id: PHOTOGRAPHERS[8].packages[0].id, price: 55000, status: "rejected" as const, message: "Half-day lookbook and gallery coverage." },
+  // Gig 1 (created 09:00Z)
+  { id: uid("0008", 1), gig_id: GIGS[0].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[1].id, price: 120000, status: "shortlisted" as const, message: "Available on 16 Dec. Includes two photographers and 250 edited frames.", created_at: "2026-11-20T09:40:00Z" },
+  { id: uid("0008", 2), gig_id: GIGS[0].id, photographer_id: PHOTOGRAPHERS[1].id, package_id: PHOTOGRAPHERS[1].packages[0].id, price: 95000, status: "submitted" as const, message: "Can cover the full 6-hour Mehndi with classic and candid coverage.", created_at: "2026-11-20T12:00:00Z" },
+  { id: uid("0008", 3), gig_id: GIGS[0].id, photographer_id: PHOTOGRAPHERS[4].id, package_id: PHOTOGRAPHERS[4].packages[0].id, price: 140000, status: "submitted" as const, message: "Happy to offer our Mehndi highlight film and stills package.", created_at: "2026-11-20T15:00:00Z" },
+  // Gig 2 (created 10:00Z)
+  { id: uid("0008", 4), gig_id: GIGS[1].id, photographer_id: PHOTOGRAPHERS[5].id, package_id: PHOTOGRAPHERS[5].packages[1].id, price: 195000, status: "shortlisted" as const, message: "Two-photographer fine art coverage across both days in Gulberg.", created_at: "2026-11-21T11:30:00Z" },
+  { id: uid("0008", 5), gig_id: GIGS[1].id, photographer_id: PHOTOGRAPHERS[7].id, package_id: PHOTOGRAPHERS[7].packages[1].id, price: 175000, status: "submitted" as const, message: "12 years covering Lahore weddings; includes 520 edited photos.", created_at: "2026-11-21T16:00:00Z" },
+  // Gig 3 (created 08:00Z)
+  { id: uid("0008", 6), gig_id: GIGS[2].id, photographer_id: PHOTOGRAPHERS[11].id, package_id: PHOTOGRAPHERS[11].packages[1].id, price: 110000, status: "shortlisted" as const, message: "Love F-7 garden Nikahs. Free on 19 Dec with two photographers.", created_at: "2026-11-22T09:15:00Z" },
+  { id: uid("0008", 7), gig_id: GIGS[2].id, photographer_id: PHOTOGRAPHERS[14].id, package_id: PHOTOGRAPHERS[14].packages[1].id, price: 125000, status: "submitted" as const, message: "Available for full afternoon and evening ceremony coverage.", created_at: "2026-11-22T12:30:00Z" },
+  // Gig 4 (created 11:00Z, awarded to Zainab Raza)
+  { id: uid("0008", 8), gig_id: GIGS[3].id, photographer_id: PHOTOGRAPHERS[2].id, package_id: PHOTOGRAPHERS[2].packages[1].id, price: 195000, status: "awarded" as const, message: "Full editorial crew with lighting assistant and motion snippets.", created_at: "2026-11-15T12:20:00Z" },
+  { id: uid("0008", 9), gig_id: GIGS[3].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[2].id, price: 210000, status: "rejected" as const, message: "Natural light editorial coverage with medium-format look.", created_at: "2026-11-15T13:00:00Z" },
+  // Gig 5 (created 09:00Z)
+  { id: uid("0008", 10), gig_id: GIGS[4].id, photographer_id: PHOTOGRAPHERS[3].id, package_id: PHOTOGRAPHERS[3].packages[1].id, price: 115000, status: "shortlisted" as const, message: "Two corporate photographers with fast 7-day turnaround.", created_at: "2026-11-23T11:00:00Z" },
+  { id: uid("0008", 11), gig_id: GIGS[4].id, photographer_id: PHOTOGRAPHERS[14].id, package_id: PHOTOGRAPHERS[14].packages[0].id, price: 110000, status: "submitted" as const, message: "Can travel to Karachi; includes same-evening press selects.", created_at: "2026-11-23T14:00:00Z" },
+  // Gig 6 (created 12:00Z)
+  { id: uid("0008", 12), gig_id: GIGS[5].id, photographer_id: PHOTOGRAPHERS[6].id, package_id: PHOTOGRAPHERS[6].packages[0].id, price: 120000, status: "submitted" as const, message: "Experienced with low-light Qawali audio and multi-cam video.", created_at: "2026-11-24T15:00:00Z" },
+  { id: uid("0008", 13), gig_id: GIGS[5].id, photographer_id: PHOTOGRAPHERS[7].id, package_id: PHOTOGRAPHERS[7].packages[0].id, price: 90000, status: "submitted" as const, message: "Old Lahore haveli specialist; 6 hours coverage.", created_at: "2026-11-24T18:00:00Z" },
+  // Gig 7 (created 10:00Z)
+  { id: uid("0008", 14), gig_id: GIGS[6].id, photographer_id: PHOTOGRAPHERS[13].id, package_id: PHOTOGRAPHERS[13].packages[0].id, price: 65000, status: "shortlisted" as const, message: "Editorial portrait session tailored for architecture studios.", created_at: "2026-11-25T12:00:00Z" },
+  { id: uid("0008", 15), gig_id: GIGS[6].id, photographer_id: PHOTOGRAPHERS[11].id, package_id: PHOTOGRAPHERS[11].packages[0].id, price: 48000, status: "submitted" as const, message: "Natural daylight portraits on location.", created_at: "2026-11-25T13:30:00Z" },
+  // Gig 8 (created 14:00Z)
+  { id: uid("0008", 16), gig_id: GIGS[7].id, photographer_id: PHOTOGRAPHERS[6].id, package_id: PHOTOGRAPHERS[6].packages[1].id, price: 290000, status: "shortlisted" as const, message: "Three-person documentary film crew based in Lahore.", created_at: "2026-11-26T16:30:00Z" },
+  { id: uid("0008", 17), gig_id: GIGS[7].id, photographer_id: PHOTOGRAPHERS[12].id, package_id: PHOTOGRAPHERS[12].packages[1].id, price: 280000, status: "submitted" as const, message: "Available to travel from Islamabad with full 4K cinema rig.", created_at: "2026-11-26T20:00:00Z" },
+  // Gig 9 (created 11:00Z)
+  { id: uid("0008", 18), gig_id: GIGS[8].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[0].id, price: 45000, status: "submitted" as const, message: "2-hour DHA home garden session, 45 edited photos in 10 days.", created_at: "2026-11-27T11:45:00Z" },
+  { id: uid("0008", 19), gig_id: GIGS[8].id, photographer_id: PHOTOGRAPHERS[3].id, package_id: PHOTOGRAPHERS[3].packages[0].id, price: 42000, status: "submitted" as const, message: "Portable soft lighting for evening garden family portraits.", created_at: "2026-11-27T14:30:00Z" },
+  // Gig 10 (created 09:00Z)
+  { id: uid("0008", 20), gig_id: GIGS[9].id, photographer_id: PHOTOGRAPHERS[8].id, package_id: PHOTOGRAPHERS[8].packages[0].id, price: 55000, status: "rejected" as const, message: "Half-day lookbook and gallery coverage.", created_at: "2026-11-01T13:00:00Z" },
 ];
 
 // Bookings across all statuses + reviews on completed ones so every verified photographer has real ratings
@@ -498,6 +498,12 @@ const BOOKINGS = [
   { id: uid("0009", 111), client_id: CLIENTS[2].id, photographer_id: PHOTOGRAPHERS[12].id, package_id: PHOTOGRAPHERS[12].packages[0].id, event_type: "Weddings", event_date: "2026-11-02", start_time: "18:30:00", location: "Serena Courtyard, Islamabad", duration_hours: 7, guests: 240, budget: 155000, requirements: "Walima reception film.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 11), rating: 5, comment: "Usman delivered a beautifully paced Walima film and stills set." } },
   { id: uid("0009", 112), client_id: AGENCY.id, photographer_id: PHOTOGRAPHERS[13].id, package_id: PHOTOGRAPHERS[13].packages[0].id, event_type: "Editorial", event_date: "2026-11-04", start_time: "11:00:00", location: "E-7 Studio, Islamabad", duration_hours: 3, guests: 8, budget: 65000, requirements: "Ceramics artisan profile.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 12), rating: 5, comment: "Rabia composed every frame with quiet precision." } },
   { id: uid("0009", 113), client_id: CLIENTS[3].id, photographer_id: PHOTOGRAPHERS[14].id, package_id: PHOTOGRAPHERS[14].packages[0].id, event_type: "Corporate", event_date: "2026-11-06", start_time: "18:00:00", location: "Diplomatic Enclave, Islamabad", duration_hours: 5, guests: 120, budget: 80000, requirements: "Evening forum reception.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 13), rating: 4, comment: "Haris delivered press selects the same night as promised." } },
+  // Additional completed bookings + reviews for multi-review averages & rating sort differentiation
+  { id: uid("0009", 114), client_id: CLIENTS[1].id, photographer_id: PHOTOGRAPHERS[0].id, package_id: PHOTOGRAPHERS[0].packages[1].id, event_type: "Weddings", event_date: "2026-09-18", start_time: "19:00:00", location: "DHA Phase 5, Karachi", duration_hours: 6, guests: 200, budget: 120000, requirements: "Mehndi documentary coverage.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 14), rating: 5, comment: "Every frame felt honest and unforced. Delivered ahead of schedule." } },
+  { id: uid("0009", 115), client_id: CLIENTS[4].id, photographer_id: PHOTOGRAPHERS[1].id, package_id: PHOTOGRAPHERS[1].packages[0].id, event_type: "Weddings", event_date: "2026-09-21", start_time: "18:30:00", location: "PECHS, Karachi", duration_hours: 5, guests: 180, budget: 85000, requirements: "Nikah and dinner.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 15), rating: 4, comment: "Reliable coverage and clear communication throughout the evening." } },
+  { id: uid("0009", 116), client_id: CLIENTS[2].id, photographer_id: PHOTOGRAPHERS[5].id, package_id: PHOTOGRAPHERS[5].packages[0].id, event_type: "Weddings", event_date: "2026-09-25", start_time: "15:00:00", location: "Model Town, Lahore", duration_hours: 4, guests: 120, budget: 70000, requirements: "Garden Nikah portraits.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 16), rating: 5, comment: "Natural light portraits came out timeless and balanced." } },
+  { id: uid("0009", 117), client_id: AGENCY.id, photographer_id: PHOTOGRAPHERS[2].id, package_id: PHOTOGRAPHERS[2].packages[0].id, event_type: "Editorial", event_date: "2026-09-28", start_time: "10:00:00", location: "Clifton, Karachi", duration_hours: 4, guests: 15, budget: 95000, requirements: "Autumn capsule lookbook.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 17), rating: 4, comment: "Thoughtful framing and crisp editorial turnaround for our launch." } },
+  { id: uid("0009", 118), client_id: CLIENTS[0].id, photographer_id: PHOTOGRAPHERS[11].id, package_id: PHOTOGRAPHERS[11].packages[1].id, event_type: "Weddings", event_date: "2026-10-02", start_time: "16:00:00", location: "F-7/2, Islamabad", duration_hours: 6, guests: 140, budget: 110000, requirements: "Intimate lawn Nikah.", status: "completed" as const, source_gig_id: null, review: { id: uid("0010", 18), rating: 5, comment: "Calm direction with families and warm evening colour." } },
 ];
 
 /**
@@ -699,17 +705,17 @@ function generateSeedSql(): string {
   lines.push("", "-- 4. Gigs (10) and Bids (20)");
   for (const g of GIGS) {
     lines.push(
-      `insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status)`,
-      `values (${sqlLit(g.id)}, ${sqlLit(g.client_id)}, ${sqlLit(g.title)}, ${sqlLit(g.event_type)}, ${sqlLit(g.event_date)}::date, ${sqlLit(g.city)}, ${g.hours}, ${g.budget_min}, ${g.budget_max}, ${sqlLit(g.description)}, ${sqlLit(g.bid_deadline)}::timestamptz, ${sqlLit(g.status)}::public.gig_status)`,
-      `on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline;`
+      `insert into public.gigs (id, client_id, title, event_type, event_date, city, hours, budget_min, budget_max, description, bid_deadline, status, created_at)`,
+      `values (${sqlLit(g.id)}, ${sqlLit(g.client_id)}, ${sqlLit(g.title)}, ${sqlLit(g.event_type)}, ${sqlLit(g.event_date)}::date, ${sqlLit(g.city)}, ${g.hours}, ${g.budget_min}, ${g.budget_max}, ${sqlLit(g.description)}, ${sqlLit(g.bid_deadline)}::timestamptz, ${sqlLit(g.status)}::public.gig_status, ${sqlLit(g.created_at)}::timestamptz)`,
+      `on conflict (id) do update set title = excluded.title, status = excluded.status, bid_deadline = excluded.bid_deadline, created_at = excluded.created_at;`
     );
   }
 
   for (const b of BIDS) {
     lines.push(
-      `insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status)`,
-      `values (${sqlLit(b.id)}, ${sqlLit(b.gig_id)}, ${sqlLit(b.photographer_id)}, ${sqlLit(b.package_id)}, ${b.price}, ${sqlLit(b.message)}, ${sqlLit(b.status)}::public.bid_status)`,
-      `on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status;`
+      `insert into public.bids (id, gig_id, photographer_id, package_id, price, message, status, created_at)`,
+      `values (${sqlLit(b.id)}, ${sqlLit(b.gig_id)}, ${sqlLit(b.photographer_id)}, ${sqlLit(b.package_id)}, ${b.price}, ${sqlLit(b.message)}, ${sqlLit(b.status)}::public.bid_status, ${sqlLit(b.created_at)}::timestamptz)`,
+      `on conflict (id) do update set price = excluded.price, message = excluded.message, status = excluded.status, created_at = excluded.created_at;`
     );
   }
 

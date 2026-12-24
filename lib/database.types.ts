@@ -154,6 +154,9 @@ export type Database = {
       bookings: {
         Row: {
           budget: number | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           client_id: string | null
           created_at: string
           deposit_amount: number | null
@@ -178,6 +181,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           budget?: number | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           client_id?: string | null
           created_at?: string
           deposit_amount?: number | null
@@ -201,6 +207,9 @@ export type Database = {
         }
         Update: {
           budget?: number | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           client_id?: string | null
           created_at?: string
           deposit_amount?: number | null
@@ -223,6 +232,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "bookings_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bookings_client_id_fkey"
             columns: ["client_id"]
@@ -739,6 +762,7 @@ export type Database = {
       photographer_search_cards: {
         Row: {
           avatar_url: string | null
+          avg_response_hours: number | null
           bio: string | null
           city: string | null
           created_at: string | null
@@ -830,42 +854,40 @@ export type Database = {
           winning_photographer_id: string
         }[]
       }
+      can_read_gig_reference: {
+        Args: { p_object_name: string }
+        Returns: boolean
+      }
       current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
       }
       expire_overdue_gigs: { Args: Record<PropertyKey, never>; Returns: number }
       get_photographers_for_compare: {
-        Args: { p_ids: string[] }
+        Args: { p_event_date?: string; p_ids: string[] }
         Returns: {
-          avatar_url: string | null
-          bio: string | null
-          city: string | null
-          created_at: string | null
-          full_name: string | null
-          id: string | null
-          is_verified: boolean | null
-          is_videographer: boolean | null
-          next_free_date: string | null
-          package_count: number | null
-          packages: Json | null
-          portfolio_preview: Json | null
-          rating: number | null
-          review_count: number | null
-          specializations: string[] | null
-          starting_price: number | null
-          styles: string[] | null
-          verification_status:
-            | Database["public"]["Enums"]["verification_status"]
-            | null
-          years_experience: number | null
+          availability_on_date: string
+          avatar_url: string
+          avg_response_hours: number
+          bio: string
+          city: string
+          created_at: string
+          full_name: string
+          id: string
+          is_verified: boolean
+          is_videographer: boolean
+          next_free_date: string
+          package_count: number
+          packages: Json
+          portfolio_preview: Json
+          rating: number
+          review_count: number
+          specializations: string[]
+          starting_price: number
+          styles: string[]
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          years_experience: number
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "photographer_search_cards"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       gig_open_for_bids: { Args: { p_gig_id: string }; Returns: boolean }
       has_bid_on_gig: { Args: { p_gig_id: string }; Returns: boolean }
@@ -896,6 +918,7 @@ export type Database = {
         }
         Returns: {
           avatar_url: string
+          avg_response_hours: number
           bio: string
           city: string
           created_at: string

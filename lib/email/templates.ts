@@ -400,6 +400,66 @@ export function bookingDecisionTemplate(
 }
 
 // ---------------------------------------------------------------------------
+// 3b. Booking cancelled (sent to the other party)
+// ---------------------------------------------------------------------------
+
+export interface BookingCancelledInput {
+  recipientName?: string | null;
+  cancelledByName: string;
+  cancelledByRole: "client" | "photographer";
+  eventType: string;
+  eventDate: string;
+  location: string;
+  reason: string;
+  bookingsPath: string;
+}
+
+export function bookingCancelledTemplate(
+  input: BookingCancelledInput
+): RenderedEmailTemplate {
+  const greeting = input.recipientName?.trim()
+    ? `Hi ${input.recipientName.trim()},`
+    : "Hello,";
+  const bookingsUrl = buildAbsoluteUrl(input.bookingsPath);
+  const roleLabel =
+    input.cancelledByRole === "photographer" ? "photographer" : "client";
+
+  const subject = `Booking cancelled: ${input.eventType} on ${input.eventDate}`;
+  const intro = `${greeting} ${input.cancelledByName} (${roleLabel}) cancelled the ${input.eventType} booking scheduled for ${input.eventDate}. Any calendar hold for this date has been released.`;
+
+  const html = renderEmailLayout({
+    eyebrow: "Booking update",
+    heading: "Booking cancelled",
+    badge: { label: "Cancelled", tone: "alert" },
+    intro,
+    rows: [
+      { label: "Event", value: input.eventType },
+      { label: "Date", value: input.eventDate },
+      { label: "Location", value: input.location },
+      { label: "Cancelled by", value: input.cancelledByName },
+    ],
+    note: { label: "Cancellation reason", body: input.reason },
+    cta: { label: "View bookings", href: input.bookingsPath },
+  });
+
+  const text = [
+    "Booking cancelled",
+    "",
+    intro,
+    "",
+    `Event: ${input.eventType}`,
+    `Date: ${input.eventDate}`,
+    `Location: ${input.location}`,
+    `Cancelled by: ${input.cancelledByName}`,
+    `Reason: ${input.reason}`,
+    "",
+    `View bookings: ${bookingsUrl}`,
+  ].join("\n");
+
+  return { subject, html, text };
+}
+
+// ---------------------------------------------------------------------------
 // 4. Verification status changed (sent to photographer or vendor)
 // ---------------------------------------------------------------------------
 

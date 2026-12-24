@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { BookingCancelDialog } from "@/components/booking/BookingCancelDialog";
 import { EmptyState, PackageRow } from "@/components/patterns";
 import { Button, Card, Chip, Stepper, Toast } from "@/components/ui";
 import { transitionBookingStatus } from "@/lib/booking/actions";
@@ -31,6 +32,9 @@ export function ProjectsClient({
   const router = useRouter();
   const [bookings, setBookings] =
     useState<EnrichedBookingItem[]>(initialBookings);
+  const [cancellingBooking, setCancellingBooking] =
+    useState<EnrichedBookingItem | null>(null);
+  const [cancelError, setCancelError] = useState<string>("");
   const [toast, setToast] = useState<ToastState>(null);
   const [isMutating, startMutating] = useTransition();
 
@@ -49,20 +53,37 @@ export function ProjectsClient({
 
   const handleTransition = (
     bk: EnrichedBookingItem,
-    nextStatus: DbBookingStatus
+    nextStatus: DbBookingStatus,
+    cancellationReason?: string | null
   ) => {
+    setCancelError("");
     startMutating(async () => {
       const result = await transitionBookingStatus({
         booking_id: bk.id,
         next_status: nextStatus,
+        ...(nextStatus === "cancelled"
+          ? { cancellation_reason: cancellationReason ?? "" }
+          : {}),
       });
 
       if (result.ok) {
         setBookings((prev) =>
           prev.map((item) =>
-            item.id === bk.id ? { ...item, status: result.status } : item
+            item.id === bk.id
+              ? {
+                  ...item,
+                  status: result.status,
+                  cancellationReason:
+                    result.status === "cancelled"
+                      ? result.cancellationReason ?? cancellationReason ?? null
+                      : item.cancellationReason,
+                }
+              : item
           )
         );
+        if (nextStatus === "cancelled") {
+          setCancellingBooking(null);
+        }
         setToast({
           variant: "verified",
           title: `Updated to ${formatBookingStatusLabel(
@@ -71,6 +92,9 @@ export function ProjectsClient({
           description: result.message,
         });
       } else {
+        if (nextStatus === "cancelled") {
+          setCancelError(result.error);
+        }
         setToast({
           variant: "alert",
           title: "Could not update project",
@@ -204,7 +228,14 @@ export function ProjectsClient({
                             size="sm"
                             loading={isMutating && isPrimary}
                             disabled={isMutating}
-                            onClick={() => handleTransition(bk, tr.to)}
+                            onClick={() => {
+                              if (tr.to === "cancelled") {
+                                setCancelError("");
+                                setCancellingBooking(bk);
+                              } else {
+                                handleTransition(bk, tr.to);
+                              }
+                            }}
                           >
                             {tr.actionLabel}
                           </Button>
@@ -251,6 +282,21 @@ export function ProjectsClient({
                     {bk.eventDateLabel} &bull; {bk.package.name} &bull; PKR{" "}
                     {bk.price.toLocaleString()}
                   </div>
+                  {bk.status === "cancelled" && bk.cancellationReason && (
+                    <p className="font-sans text-xs text-midnight border-l-2 border-alert pl-2.5 mt-1.5">
+                      <span className="text-slate">
+                        Cancellation reason
+                        {bk.cancelledByName ? ` (${bk.cancelledByName})` : ""}:{" "}
+                      </span>
+                      {bk.cancellationReason}
+                    </p>
+                  )}
+                  {bk.status === "rejected" && bk.proposalNote && (
+                    <p className="font-sans text-xs text-midnight border-l-2 border-alert pl-2.5 mt-1.5">
+                      <span className="text-slate">Decline note: </span>
+                      {bk.proposalNote}
+                    </p>
+                  )}
                 </div>
                 <Chip variant={bookingStatusChipVariant(bk.status)} size="sm">
                   {formatBookingStatusLabel(bk.status)}
@@ -260,6 +306,31 @@ export function ProjectsClient({
           </div>
         </section>
       )}
+
+      {/* Cancellation Reason Dialog */}
+      <BookingCancelDialog
+        key={cancellingBooking?.id ?? "proj-cancel-closed"}
+        open={Boolean(cancellingBooking)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCancellingBooking(null);
+            setCancelError("");
+          }
+        }}
+        mode="cancel"
+        bookingLabel={
+          cancellingBooking
+            ? `${cancellingBooking.eventType} for ${cancellingBooking.clientName} (${cancellingBooking.eventDateLabel})`
+            : "this booking"
+        }
+        loading={isMutating}
+        error={cancelError}
+        onConfirm={(reason) => {
+          if (cancellingBooking) {
+            handleTransition(cancellingBooking, "cancelled", reason);
+          }
+        }}
+      />
 
       {/* Toast region */}
       <div

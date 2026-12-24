@@ -1,5 +1,6 @@
 export * from "./button";
 export * from "./input";
+export * from "./password-input";
 export * from "./textarea";
 export * from "./select";
 export * from "./label";
@@ -11,4 +12,5 @@ export * from "./stepper";
 export * from "./avatar";
 export * from "./skeleton";
 export * from "./dialog";
+export * from "./dropdown-menu";
 export * from "./toast";
