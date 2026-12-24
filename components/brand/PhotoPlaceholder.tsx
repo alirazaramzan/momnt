@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { CameraCaption } from "./CameraCaption";
 
-export type PhotoTone = "warm" | "midnight" | "slate" | "dune";
+export type PhotoTone = "warm" | "midnight" | "slate" | "dune" | "rose";
 
 export interface CaptionData {
   number: string | number;
@@ -21,11 +21,12 @@ export interface PhotoPlaceholderProps
 }
 
 const toneGradients: Record<PhotoTone, string> = {
-  // All gradient color stops strictly use the defined brand tokens
-  warm: "bg-gradient-to-br from-[#F1F0EC] via-[#E3E5E8] to-[#C2A267]",
-  midnight: "bg-gradient-to-br from-[#0A1428] via-[#26324A] to-[#0A1428]",
-  slate: "bg-gradient-to-br from-[#5B6578] via-[#26324A] to-[#0A1428]",
-  dune: "bg-gradient-to-br from-[#C2A267] via-[#E3E5E8] to-[#F1F0EC]",
+  // Warm cinematic Pakistani wedding & stage-light gradients built from semantic tokens
+  warm: "bg-gradient-to-br from-blush via-saffron/35 to-rose/45",
+  midnight: "bg-gradient-to-br from-midnight via-dark-hairline to-rose-deep/80",
+  slate: "bg-gradient-to-br from-slate via-midnight/90 to-midnight",
+  dune: "bg-gradient-to-br from-saffron/40 via-blush to-ivory",
+  rose: "bg-gradient-to-br from-rose via-rose-deep to-midnight",
 };
 
 export function PhotoPlaceholder({

@@ -47,13 +47,23 @@ function PublicHeaderSkeleton() {
   );
 }
 
+async function PublicFooterWithSession() {
+  const session = await getServerSessionUser();
+  return (
+    <PublicFooter
+      signedIn={Boolean(session)}
+      role={session?.role ?? null}
+    />
+  );
+}
+
 export default function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-chalk text-midnight">
+    <div className="min-h-screen flex flex-col bg-ivory text-midnight">
       <SkipToContent targetId="main-content" />
       <Suspense fallback={<PublicHeaderSkeleton />}>
         <PublicHeaderWithSession />
@@ -61,7 +71,9 @@ export default function PublicLayout({
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <PublicFooter />
+      <Suspense fallback={<div className="h-48 bg-blush/55 border-t border-border" />}>
+        <PublicFooterWithSession />
+      </Suspense>
     </div>
   );
 }

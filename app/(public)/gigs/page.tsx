@@ -114,8 +114,8 @@ export default function PublicGigsPage() {
   return (
     <div className="max-w-[1120px] mx-auto px-6 py-12 md:py-16 space-y-10">
       <div className="max-w-2xl space-y-6">
-        <div className="border-t border-[#C2A267] pt-5 space-y-3">
-          <p className="font-sans text-xs text-slate">Momnt gig board</p>
+        <div className="border-t-2 border-saffron pt-5 space-y-3">
+          <p className="font-sans text-xs font-semibold text-rose">Momnt gig board</p>
           <h1 className="font-serif text-[36px] md:text-[44px] leading-tight text-midnight">
             Private bids from verified photographers
           </h1>
@@ -139,7 +139,7 @@ export default function PublicGigsPage() {
         </Suspense>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[#CFCFCB]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-border">
         {stepAvailability.map((step) => (
           <Card key={step.id} className="overflow-hidden flex flex-col">
             <LocalImageSlot

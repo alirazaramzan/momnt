@@ -75,15 +75,15 @@ export function MonthCalendar({
               disabled={isBooked}
               onClick={() => !isBooked && onSelect?.(date)}
               aria-label={accessibilityLabel}
-              aria-selected={isSelected}
+              aria-pressed={isSelected}
               className={cn(
-                "aspect-square rounded-[2px] text-xs tabular-nums flex items-center justify-center transition-colors outline-none",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                "aspect-square rounded-[4px] text-xs tabular-nums flex items-center justify-center transition-colors outline-none",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron",
                 isSelected
-                  ? "bg-primary text-primary-foreground border border-primary font-semibold"
+                  ? "bg-midnight text-ivory border border-saffron font-semibold shadow-xs"
                   : isBooked
-                  ? "bg-mist dark:bg-muted text-slate border border-transparent cursor-not-allowed opacity-80"
-                  : "border border-border text-foreground hover:bg-muted/40 cursor-pointer"
+                  ? "bg-mist text-slate border border-transparent cursor-not-allowed opacity-75"
+                  : "border border-border bg-card text-foreground hover:bg-blush/80 hover:border-saffron/70 cursor-pointer"
               )}
             >
               {date}

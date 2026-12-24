@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormField } from "@/components/patterns";
 import { Button, Label, PasswordInput } from "@/components/ui";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import { requestPasswordReset, signIn } from "../actions";
 
 /**
@@ -50,9 +51,10 @@ function SignUpSwitchLink() {
           ? `/sign-up?next=${encodeURIComponent(nextParam)}`
           : "/sign-up"
       }
-      className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+      aria-label={BRAND_COPY.nav.signUpAriaLabel}
+      className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron rounded-[4px]"
     >
-      Create an account
+      {BRAND_COPY.nav.signUp}
     </Link>
   );
 }
@@ -122,11 +124,11 @@ export default function SignInPage() {
     <div className="space-y-6 w-full text-left">
       {/* Title */}
       <div className="space-y-1.5">
-        <h1 className="font-display text-[28px] sm:text-[32px] leading-tight font-normal text-midnight">
-          Sign in
+        <h1 className="font-display text-[28px] sm:text-[34px] leading-tight font-normal text-midnight">
+          {BRAND_COPY.auth.signIn.heading}
         </h1>
         <p className="font-sans text-xs text-slate">
-          Access your bookings, proposals, and projects.
+          {BRAND_COPY.auth.signIn.subheading}
         </p>
       </div>
 
@@ -213,7 +215,7 @@ export default function SignInPage() {
             loading={isLoading}
             className="w-full"
           >
-            Sign in
+            {BRAND_COPY.auth.signIn.submit}
           </Button>
         </div>
       </form>
@@ -226,9 +228,10 @@ export default function SignInPage() {
             fallback={
               <Link
                 href="/sign-up"
-                className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+                aria-label={BRAND_COPY.nav.signUpAriaLabel}
+                className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron rounded-[4px]"
               >
-                Create an account
+                {BRAND_COPY.nav.signUp}
               </Link>
             }
           >

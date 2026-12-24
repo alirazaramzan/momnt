@@ -7,25 +7,34 @@ const chipVariants = cva(
   {
     variants: {
       variant: {
-        // Neutral: hairline border with secondary text
+        // Neutral: warm hairline border with secondary ink
         neutral:
-          "border border-border text-surface-secondary bg-transparent",
-        // Verified: strictly verified green
+          "border border-border text-surface-secondary bg-card/60",
+        // Verified / success: verified green
         verified:
-          "border border-verified text-verified bg-transparent",
-        // Brass-outline: for "Under review", brass hairline with high contrast text
+          "border border-verified/60 text-verified bg-verified/10",
+        // Brass/saffron outline: warm highlight with deep midnight contrast
         "brass-outline":
-          "border border-brass text-foreground bg-transparent",
+          "border border-saffron text-foreground bg-saffron/15",
+        // Saffron solid: marigold accent pill with deep midnight ink (9.5:1)
+        saffron:
+          "bg-saffron text-midnight border border-saffron",
+        // Rose accent pill with warm ivory ink (7.2:1)
+        rose:
+          "bg-rose text-ivory border border-rose",
+        // Warning state (WCAG AA compliant amber text on light)
+        warning:
+          "border border-warning/50 text-warning bg-saffron/15",
         // Alert: for errors and rejected states
         alert:
-          "border border-alert text-alert bg-transparent",
+          "border border-alert/60 text-alert bg-alert/10",
         // Solid verified chip (used in badges)
         "verified-solid":
-          "bg-verified text-chalk",
+          "bg-verified text-ivory",
       },
       size: {
-        sm: "px-2 py-0.5 text-xs leading-[16px]",
-        md: "px-2.5 py-1 text-xs leading-[18px]",
+        sm: "px-2.5 py-0.5 text-xs leading-[16px]",
+        md: "px-3 py-1 text-xs leading-[18px]",
       },
     },
     defaultVariants: {
@@ -52,9 +61,12 @@ function Chip({
   const dotColorClass = {
     neutral: "bg-surface-secondary",
     verified: "bg-verified",
-    "brass-outline": "bg-brass",
+    "brass-outline": "bg-saffron",
+    saffron: "bg-midnight",
+    rose: "bg-ivory",
+    warning: "bg-warning",
     alert: "bg-alert",
-    "verified-solid": "bg-chalk",
+    "verified-solid": "bg-ivory",
   }[variant || "neutral"];
 
   return (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormField } from "@/components/patterns";
 import { Button, Label, PasswordInput, Select } from "@/components/ui";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import type { SignupRole } from "@/lib/validators/auth";
 import { signUp } from "../actions";
 
@@ -118,11 +119,11 @@ export default function SignUpPage() {
     <div className="space-y-6 w-full text-left">
       {/* Title */}
       <div className="space-y-1.5">
-        <h1 className="font-display text-[28px] sm:text-[32px] leading-tight font-normal text-midnight">
-          Create your account
+        <h1 className="font-display text-[28px] sm:text-[34px] leading-tight font-normal text-midnight">
+          {BRAND_COPY.auth.signUp.heading}
         </h1>
         <p className="font-sans text-xs text-slate">
-          Join Momnt to book, work, or list verified photography services.
+          {BRAND_COPY.auth.signUp.subheading}
         </p>
       </div>
 
@@ -257,7 +258,7 @@ export default function SignUpPage() {
             loading={isLoading}
             className="w-full"
           >
-            Create account
+            {BRAND_COPY.auth.signUp.submit}
           </Button>
         </div>
       </form>

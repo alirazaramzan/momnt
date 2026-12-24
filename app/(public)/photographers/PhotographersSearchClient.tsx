@@ -32,6 +32,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import { initials } from "@/lib/profiles/display";
 import { formatPackageDetail } from "@/lib/validators/packages";
 
@@ -636,7 +637,7 @@ export function PhotographersSearchClient({
               </div>
             ) : (
               <EmptyState
-                message="No photographers match yet. Widen your city or event type."
+                message={BRAND_COPY.emptyStates.noSearchResults}
                 actionLabel="Reset all filters"
                 onAction={resetFilters}
               />

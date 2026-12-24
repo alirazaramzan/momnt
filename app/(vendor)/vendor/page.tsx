@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState, SectionHeader } from "@/components/patterns";
 import { Button, Card, Skeleton } from "@/components/ui";
 import { requirePortalSession } from "@/lib/auth/session";
+import { BRAND_COPY } from "@/lib/brand/copy";
 
 async function VendorOverviewContent() {
   const session = await requirePortalSession(["vendor"], "/vendor");
@@ -30,7 +31,7 @@ async function VendorOverviewContent() {
           <span className="font-sans text-xs text-slate">0 active quotes</span>
         </div>
 
-        <EmptyState message="No client quote requests yet. Keep your account profile up to date so clients can reach you once vendor listings go live." />
+        <EmptyState message={BRAND_COPY.emptyStates.noVendorQuotes} />
       </div>
 
       {/* Location booking slot summary */}

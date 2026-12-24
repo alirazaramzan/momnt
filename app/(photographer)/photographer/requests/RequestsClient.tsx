@@ -26,6 +26,7 @@ import {
   transitionBookingStatus,
 } from "@/lib/booking/actions";
 import { BOOKING_RULES_CONFIG } from "@/lib/booking/config";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import type {
   EnrichedBookingItem,
   PhotographerOptionPackage,
@@ -236,7 +237,7 @@ export function RequestsClient({
 
         {pendingRequests.length === 0 ? (
           <EmptyState
-            message="No pending booking requests right now. Keep your calendar up to date so clients can request open dates."
+            message={BRAND_COPY.emptyStates.noRequestsPhotographer}
             actionLabel="Open calendar"
             onAction={() => router.push("/photographer/calendar")}
           />

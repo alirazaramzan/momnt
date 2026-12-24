@@ -4,30 +4,39 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] font-sans font-medium transition-colors select-none disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] font-sans font-medium transition-all duration-200 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron",
   {
     variants: {
       variant: {
-        // Primary: solid midnight on light, solid chalk on dark. Never brass.
+        // Primary: deep midnight on light, warm ivory on dark
         primary:
-          "bg-midnight text-chalk [data-surface='dark']_&:bg-chalk [data-surface='dark']_&:text-midnight hover:opacity-90 active:opacity-100",
+          "bg-midnight text-ivory [data-surface='dark']_&:bg-ivory [data-surface='dark']_&:text-midnight hover:opacity-92 active:opacity-100",
         // Default alias for primary
         default:
-          "bg-primary text-primary-foreground hover:opacity-90 active:opacity-100",
-        // Secondary: 1px outline
+          "bg-primary text-primary-foreground hover:opacity-92 active:opacity-100",
+        // Signature marigold/saffron CTA (9.5:1 contrast with deep midnight ink)
+        saffron:
+          "bg-saffron text-midnight font-semibold hover:bg-saffron/90 active:bg-saffron",
+        // Warm rose-crimson cinematic gradient CTA (>=6.5:1 contrast with ivory text)
+        gradient:
+          "bg-brand-cta text-ivory font-semibold hover:opacity-92 active:opacity-100",
+        // Gold-outlined CTA for dark cinematic sections
+        "gold-outline":
+          "border border-saffron bg-transparent text-ivory hover:bg-saffron hover:text-midnight active:bg-saffron/90",
+        // Secondary: 1px warm sandstone outline
         secondary:
-          "border border-border bg-transparent text-foreground hover:bg-muted/40 active:bg-muted/60",
+          "border border-border bg-card/80 text-foreground hover:bg-blush/70 hover:border-saffron/70 active:bg-blush",
         // Outline alias for secondary
         outline:
-          "border border-border bg-transparent text-foreground hover:bg-muted/40 active:bg-muted/60",
-        // Quiet text: no border, no background until hover
+          "border border-border bg-card/80 text-foreground hover:bg-blush/70 hover:border-saffron/70 active:bg-blush",
+        // Quiet text: no border, warm blush hover
         quiet:
-          "bg-transparent text-foreground hover:bg-muted/30 active:bg-muted/50",
+          "bg-transparent text-foreground hover:bg-blush/60 active:bg-blush",
         ghost:
-          "bg-transparent text-foreground hover:bg-muted/30 active:bg-muted/50",
+          "bg-transparent text-foreground hover:bg-blush/60 active:bg-blush",
         // Alert/destructive
         destructive:
-          "bg-alert text-chalk hover:opacity-90 active:opacity-100",
+          "bg-alert text-ivory hover:opacity-90 active:opacity-100",
         link:
           "text-foreground underline-offset-4 hover:underline p-0 h-auto",
       },

@@ -7,6 +7,7 @@ import { EmptyState, PackageRow } from "@/components/patterns";
 import { Button, Card, Chip, Stepper, Toast } from "@/components/ui";
 import { transitionBookingStatus } from "@/lib/booking/actions";
 import { BOOKING_RULES_CONFIG } from "@/lib/booking/config";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import type { EnrichedBookingItem } from "@/lib/booking/queries";
 import {
   BOOKING_STEPPER_LABELS,
@@ -122,7 +123,7 @@ export function ProjectsClient({
 
         {activeProjects.length === 0 ? (
           <EmptyState
-            message="No active shoots in progress. Accept a pending request to add a project to your schedule."
+            message={BRAND_COPY.emptyStates.noProjectsPhotographer}
             actionLabel="View pending requests"
             onAction={() => router.push("/photographer/requests")}
           />

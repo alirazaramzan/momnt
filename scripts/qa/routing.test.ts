@@ -416,6 +416,11 @@ async function main() {
       const homeHtml = await homeRes.text();
       assert.ok(homeHtml.includes('href="/sign-in"'), "Homepage should show Sign in link");
       assert.ok(homeHtml.includes('href="/sign-up"'), "Homepage should show Sign up link");
+      assert.ok(homeHtml.includes("Be in Momnt"), "Homepage sign-up CTA must use 'Be in Momnt'");
+      assert.ok(homeHtml.includes("Find my photographer"), "Homepage search button must use 'Find my photographer'");
+      assert.ok(homeHtml.includes("Coming soon"), "Homepage Academy/Vendors teasers must be marked 'Coming soon'");
+      assert.ok(!homeHtml.includes('href="/academy"'), "Homepage must not have dead /academy links");
+      assert.ok(!homeHtml.includes('href="/vendors"'), "Homepage must not have dead /vendors links");
       assert.ok(
         homeHtml.includes('href="/sign-in?next=%2Fclient%2Fbookings"'),
         "Logged-out navbar Bookings link must route to /sign-in?next=%2Fclient%2Fbookings"
@@ -777,11 +782,23 @@ async function main() {
         signInHtml.includes('aria-label="Show password"'),
         "/sign-in must include accessible password visibility toggle"
       );
+      assert.ok(
+        signInHtml.includes("Welcome back to your moment."),
+        "/sign-in must use centralized brand heading"
+      );
 
       const signUpHtml = await (await anonJar.request("/sign-up")).text();
       assert.ok(
         signUpHtml.includes('aria-label="Show password"'),
         "/sign-up must include accessible password visibility toggle"
+      );
+      assert.ok(
+        signUpHtml.includes("Step into Momnt."),
+        "/sign-up must use centralized brand heading"
+      );
+      assert.ok(
+        signUpHtml.includes("Create my account"),
+        "/sign-up submit button must use 'Create my account'"
       );
       assert.ok(
         signUpHtml.includes('id="signup-role"') && signUpHtml.includes('name="role"'),
