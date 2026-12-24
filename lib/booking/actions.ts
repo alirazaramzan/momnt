@@ -9,6 +9,7 @@ import {
   type DbBookingStatus,
 } from "@/lib/booking/transitions";
 import {
+  notifyBookingCancelled,
   notifyBookingDecision,
   notifyBookingRequestReceived,
 } from "@/lib/email/notifications";
@@ -435,6 +436,8 @@ export type BookingMutationResult =
       bookingId: string;
       status: DbBookingStatus;
       message: string;
+      cancellationReason?: string | null;
+      note?: string | null;
     }
   | {
       ok: false;
@@ -473,7 +476,7 @@ export async function transitionBookingStatus(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: SIGNED_OUT };
 
-  const { booking_id, next_status, note } = parsed.data;
+  const { booking_id, next_status, note, cancellation_reason } = parsed.data;
 
   const { data: booking, error: fetchError } = await supabase
     .from("bookings")
@@ -542,12 +545,26 @@ export async function transitionBookingStatus(
   const updatePayload: {
     status: DbBookingStatus;
     proposal_note?: string | null;
+    cancellation_reason?: string | null;
+    cancelled_by?: string | null;
   } = {
     status: next_status,
   };
 
   if (note !== null && note !== undefined) {
     updatePayload.proposal_note = note;
+  }
+
+  if (next_status === "cancelled") {
+    const trimmedReason = (cancellation_reason ?? "").trim();
+    if (!trimmedReason) {
+      return {
+        ok: false,
+        error: "Please provide a reason for cancelling this booking.",
+      };
+    }
+    updatePayload.cancellation_reason = trimmedReason;
+    updatePayload.cancelled_by = user.id;
   }
 
   const { error: updateError } = await supabase
@@ -595,6 +612,25 @@ export async function transitionBookingStatus(
     });
   }
 
+  // Non-blocking notification + email to the counterparty when cancelled
+  if (next_status === "cancelled") {
+    const recipientUserId =
+      actor === "client" ? booking.photographer_id : booking.client_id;
+    const reason = (cancellation_reason ?? "").trim();
+    if (recipientUserId && reason) {
+      notifyBookingCancelled({
+        bookingId: booking.id,
+        recipientUserId,
+        cancelledByUserId: user.id,
+        cancelledByRole: actor,
+        eventType: booking.event_type,
+        eventDate: formatIsoDateHuman(booking.event_date, "long"),
+        location: booking.location,
+        reason,
+      });
+    }
+  }
+
   const label = formatBookingStatusLabel(next_status);
   const message =
     next_status === "accepted"
@@ -618,6 +654,9 @@ export async function transitionBookingStatus(
     bookingId: booking.id,
     status: next_status,
     message,
+    cancellationReason:
+      next_status === "cancelled" ? (cancellation_reason ?? "").trim() : null,
+    note: note ?? null,
   };
 }
 

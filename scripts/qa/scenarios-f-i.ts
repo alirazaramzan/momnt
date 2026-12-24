@@ -460,7 +460,10 @@ export async function runScenariosFToI(
       (
         await leavingClient.client
           .from("bookings")
-          .update({ status: "cancelled" })
+          .update({
+            status: "cancelled",
+            cancellation_reason: "Change of plans",
+          })
           .eq("id", bk!.id)
       ).error
     );

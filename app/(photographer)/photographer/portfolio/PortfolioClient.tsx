@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/patterns";
 import { Button, Card, Chip, Input, Label, Toast } from "@/components/ui";
@@ -102,6 +103,28 @@ export function PortfolioClient({ initial }: { initial: PortfolioScreenData }) {
   const count = images.length;
   const remainingForMin = Math.max(0, PORTFOLIO_VERIFICATION_MIN - count);
   const meetsVerificationMin = count >= PORTFOLIO_VERIFICATION_MIN;
+
+  const bannerState =
+    initial.verificationBanner?.bannerState ??
+    (initial.verificationStatus === "verified"
+      ? "verified"
+      : initial.verificationStatus === "rejected"
+      ? "rejected"
+      : initial.verificationStatus === "under_review"
+      ? "under_review"
+      : "not_submitted");
+
+  const showSubmitVerificationButton =
+    bannerState === "not_submitted" || bannerState === "rejected";
+
+  const verificationChip =
+    bannerState === "verified"
+      ? { label: "Verified", variant: "verified" as const }
+      : bannerState === "more_info_requested"
+      ? { label: "More info requested", variant: "brass-outline" as const }
+      : bannerState === "under_review"
+      ? { label: "Under review", variant: "brass-outline" as const }
+      : { label: "Pending review", variant: "brass-outline" as const };
 
   const openFilePicker = () => {
     fileInputRef.current?.click();
@@ -287,16 +310,25 @@ export function PortfolioClient({ initial }: { initial: PortfolioScreenData }) {
                 ? `You have ${count} photos in your portfolio. Verification requires ${PORTFOLIO_VERIFICATION_MIN} to ${PORTFOLIO_VERIFICATION_TARGET} photos, and you can add more anytime.`
                 : `Upload ${PORTFOLIO_VERIFICATION_MIN} to ${PORTFOLIO_VERIFICATION_TARGET} photos for verification (${remainingForMin} more needed to reach ${PORTFOLIO_VERIFICATION_MIN}). You can add more later.`}
             </p>
+            <p className="font-sans text-xs text-slate tabular-nums">
+              {count} portfolio {count === 1 ? "image" : "images"} added (
+              {PORTFOLIO_VERIFICATION_MIN} recommended)
+            </p>
           </div>
-          <div className="shrink-0">
-            <Chip
-              variant={meetsVerificationMin ? "verified" : "brass-outline"}
-              className="tabular-nums"
-            >
-              {meetsVerificationMin
-                ? `${count} photos · Ready for verification`
-                : `${count} of ${PORTFOLIO_VERIFICATION_MIN} minimum`}
-            </Chip>
+          <div className="shrink-0 flex flex-wrap items-center gap-2">
+            {showSubmitVerificationButton ? (
+              <Link href="/photographer/verification" tabIndex={-1}>
+                <Button variant="primary" size="md">
+                  Submit for verification
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/photographer/verification" tabIndex={-1}>
+                <Chip variant={verificationChip.variant}>
+                  {verificationChip.label}
+                </Chip>
+              </Link>
+            )}
           </div>
         </div>
 

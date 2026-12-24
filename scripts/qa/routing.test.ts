@@ -14,10 +14,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { createServerClient } from "@supabase/ssr";
 import {
+  buildHomeSearchDestination,
   dashboardPathForRole,
   resolvePostAuthRedirect,
   safeNextPath,
 } from "../../lib/auth/roles";
+import { transitionBookingStatusSchema } from "../../lib/validators/booking";
 import type { Database } from "../../lib/database.types";
 import {
   admin,
@@ -426,19 +428,29 @@ async function main() {
       assert.ok(!homeHtml.includes('href="/vendor"'), "Homepage must not link directly to /vendor");
       assert.ok(!homeHtml.includes("Client portal"), "Logged-out homepage must not show Client portal");
       assert.ok(!homeHtml.includes("Photographer portal"), "Logged-out homepage must not show Photographer portal");
-      assert.ok(!homeHtml.includes("Sign out"), "Logged-out homepage must not show Sign out");
+      assert.ok(!homeHtml.includes('data-testid="user-avatar-menu"'), "Logged-out homepage must never show avatar menu");
+      assert.ok(homeHtml.includes('data-search-gated="true"'), "Logged-out homepage search must be gated");
 
       const gigsRes = await anonJar.request("/gigs");
       assert.equal(gigsRes.status, 200);
       const gigsHtml = await gigsRes.text();
       assert.ok(!gigsHtml.includes("Verified photographer board"), "/gigs must not show photographer portal");
       assert.ok(!gigsHtml.includes("Your posted gigs"), "/gigs must not show client portal data");
+      assert.ok(!gigsHtml.includes('data-testid="user-avatar-menu"'), "Logged-out /gigs must never show avatar menu");
       assert.ok(
         gigsHtml.includes('href="/sign-in?next=%2Fgigs%2Fnew"'),
         "/gigs logged-out CTA should route through /sign-in?next=%2Fgigs%2Fnew"
       );
 
-      for (const pub of ["/photographers", "/sign-in", "/sign-up"]) {
+      const dirRes = await anonJar.request("/photographers");
+      assert.equal(dirRes.status, 200);
+      const dirHtml = await dirRes.text();
+      assert.ok(!dirHtml.includes('data-testid="user-avatar-menu"'), "Logged-out /photographers must never show avatar menu");
+      assert.ok(dirHtml.includes(">Profession<"), "Directory filter label must be renamed to Profession");
+      assert.ok(!dirHtml.includes(">Professional<"), "Directory must no longer render old Professional label");
+      assert.ok(dirHtml.includes("View Profile"), "Directory photographer cards must include View Profile button");
+
+      for (const pub of ["/sign-in", "/sign-up"]) {
         const res = await anonJar.request(pub);
         assert.equal(res.status, 200, `Expected 200 for logged-out ${pub}, got ${res.status}`);
       }
@@ -489,15 +501,43 @@ async function main() {
         assert.equal(locationPath(res.headers.get("location")), "/client");
       }
 
-      // Public navbar shows ONLY client's portal link, never other roles
-      const homeRes = await clientJar.request("/");
-      assert.equal(homeRes.status, 200);
-      const homeHtml = await homeRes.text();
-      assert.ok(homeHtml.includes("Client portal"), "Signed-in client should see Client portal link");
-      assert.ok(homeHtml.includes("Sign out"), "Signed-in client should see Sign out");
-      assert.ok(!homeHtml.includes("Photographer portal"), "Client must not see Photographer portal link");
-      assert.ok(!homeHtml.includes("Vendor portal"), "Client must not see Vendor portal link");
-      assert.ok(!homeHtml.includes("Admin portal"), "Client must not see Admin portal link");
+      // Public navbar shows ONLY client's portal link + avatar dropdown, never Sign in/Sign up
+      for (const signedInPublicPath of ["/", "/photographers", "/gigs", "/gigs/new"]) {
+        const pubRes = await clientJar.request(signedInPublicPath);
+        assert.equal(pubRes.status, 200, `Expected 200 for signed-in client on ${signedInPublicPath}`);
+        const pubHtml = await pubRes.text();
+        assert.ok(
+          pubHtml.includes('data-testid="user-avatar-menu"'),
+          `Signed-in client on ${signedInPublicPath} must see avatar menu`
+        );
+        assert.ok(
+          pubHtml.includes("Client portal"),
+          `Signed-in client on ${signedInPublicPath} must see Client portal link`
+        );
+        assert.ok(
+          !pubHtml.includes('href="/sign-in"'),
+          `Signed-in client on ${signedInPublicPath} must never see Sign in button`
+        );
+        assert.ok(
+          !pubHtml.includes('href="/sign-up"'),
+          `Signed-in client on ${signedInPublicPath} must never see Sign up button`
+        );
+        assert.ok(!pubHtml.includes("Photographer portal"), "Client must not see Photographer portal link");
+        assert.ok(!pubHtml.includes("Vendor portal"), "Client must not see Vendor portal link");
+        assert.ok(!pubHtml.includes("Admin portal"), "Client must not see Admin portal link");
+        if (signedInPublicPath === "/") {
+          assert.ok(
+            pubHtml.includes('data-search-gated="false"'),
+            "Signed-in homepage search must not be gated"
+          );
+        }
+      }
+
+      // Client portal header has Back to homepage (not Public site) + avatar menu
+      const clientPortalHtml = await ownRes.text();
+      assert.ok(clientPortalHtml.includes("Back to homepage"), "Portal header must say Back to homepage");
+      assert.ok(!clientPortalHtml.includes("Public site"), "Portal header must not say Public site");
+      assert.ok(clientPortalHtml.includes('data-testid="user-avatar-menu"'), "Portal header must include avatar menu");
     });
 
     // -----------------------------------------------------------------------
@@ -687,6 +727,140 @@ async function main() {
       assert.equal(resClient.status, 200);
       const bodyClient = await resClient.text();
       assert.ok(!bodyClient.includes("Photographer portal"));
+    });
+
+    // -----------------------------------------------------------------------
+    // 10. Homepage search gate + ?next=/photographers?... works for all roles
+    // -----------------------------------------------------------------------
+    await runner.run("search-gate", "homepage search redirects logged-out users to /sign-in?next=/photographers?... and resumes after auth for all roles", async () => {
+      const loggedOutDest = buildHomeSearchDestination(
+        { city: "Karachi", event: "Mehndi", date: "2026-12-20" },
+        false
+      );
+      assert.equal(
+        loggedOutDest,
+        `/sign-in?next=${encodeURIComponent("/photographers?city=Karachi&event=Mehndi&date=2026-12-20")}`
+      );
+
+      const signedInDest = buildHomeSearchDestination(
+        { city: "Karachi", event: "Mehndi", date: "2026-12-20" },
+        true
+      );
+      assert.equal(
+        signedInDest,
+        "/photographers?city=Karachi&event=Mehndi&date=2026-12-20"
+      );
+
+      // Verify /auth/callback honours ?next=/photographers?... for client & photographer
+      for (const email of [clientUser.email, photoA.email, vendorUser.email]) {
+        const jar = new BrowserCookieJar();
+        const r = await jar.signInViaCallback(
+          email,
+          "/photographers?city=Karachi&event=Mehndi"
+        );
+        assert.equal(r.status, 307);
+        assert.equal(
+          locationPath(r.location),
+          "/photographers?city=Karachi&event=Mehndi"
+        );
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 11. Auth pages: password show/hide toggle & sign-up role dropdown (no admin)
+    // -----------------------------------------------------------------------
+    await runner.run("auth-ui", "sign-in, sign-up, and reset-password render password toggles; sign-up renders role dropdown without admin", async () => {
+      const anonJar = new BrowserCookieJar();
+
+      const signInHtml = await (await anonJar.request("/sign-in")).text();
+      assert.ok(
+        signInHtml.includes('aria-label="Show password"'),
+        "/sign-in must include accessible password visibility toggle"
+      );
+
+      const signUpHtml = await (await anonJar.request("/sign-up")).text();
+      assert.ok(
+        signUpHtml.includes('aria-label="Show password"'),
+        "/sign-up must include accessible password visibility toggle"
+      );
+      assert.ok(
+        signUpHtml.includes('id="signup-role"') && signUpHtml.includes('name="role"'),
+        "/sign-up must render Select role dropdown"
+      );
+      assert.ok(signUpHtml.includes('value="client"'), "Role dropdown must include Client");
+      assert.ok(signUpHtml.includes('value="agency"'), "Role dropdown must include Agency");
+      assert.ok(signUpHtml.includes('value="photographer"'), "Role dropdown must include Photographer");
+      assert.ok(signUpHtml.includes('value="vendor"'), "Role dropdown must include Vendor");
+      assert.ok(!signUpHtml.includes('value="admin"'), "Role dropdown must NEVER include Admin");
+
+      const resetHtml = await (await anonJar.request("/reset-password")).text();
+      assert.ok(
+        resetHtml.includes('aria-label="Show password"'),
+        "/reset-password must include accessible password visibility toggle"
+      );
+    });
+
+    // -----------------------------------------------------------------------
+    // 12. Cancellation reason validation (Zod + DB trigger + immutability)
+    // -----------------------------------------------------------------------
+    await runner.run("cancel-reason", "booking cancellation requires a reason in Zod and DB, stamps metadata, and is immutable afterward", async () => {
+      // Zod rejects missing or blank reason
+      assert.equal(
+        transitionBookingStatusSchema.safeParse({
+          booking_id: bkA.id,
+          next_status: "cancelled",
+        }).success,
+        false
+      );
+      assert.equal(
+        transitionBookingStatusSchema.safeParse({
+          booking_id: bkA.id,
+          next_status: "cancelled",
+          cancellation_reason: "   ",
+        }).success,
+        false
+      );
+      assert.equal(
+        transitionBookingStatusSchema.safeParse({
+          booking_id: bkA.id,
+          next_status: "cancelled",
+          cancellation_reason: "Change of plans",
+        }).success,
+        true
+      );
+
+      // DB rejects cancellation without reason
+      const { error: dbNoReasonErr } = await clientUser.client
+        .from("bookings")
+        .update({ status: "cancelled" })
+        .eq("id", bkA.id);
+      assert.ok(dbNoReasonErr, "DB must reject cancel with missing cancellation_reason");
+
+      // DB accepts cancellation with reason & stamps cancelled_by / cancelled_at
+      const { error: dbOkErr } = await clientUser.client
+        .from("bookings")
+        .update({
+          status: "cancelled",
+          cancellation_reason: "Found another photographer",
+        })
+        .eq("id", bkA.id);
+      assert.ifError(dbOkErr);
+
+      const { data: cancelled } = await clientUser.client
+        .from("bookings")
+        .select("cancellation_reason, cancelled_by, cancelled_at")
+        .eq("id", bkA.id)
+        .single();
+      assert.equal(cancelled?.cancellation_reason, "Found another photographer");
+      assert.equal(cancelled?.cancelled_by, clientUser.id);
+      assert.ok(cancelled?.cancelled_at);
+
+      // DB rejects modifying reason after cancellation
+      const { error: dbMutateErr } = await clientUser.client
+        .from("bookings")
+        .update({ cancellation_reason: "Edited afterward" })
+        .eq("id", bkA.id);
+      assert.ok(dbMutateErr, "DB must reject modifying cancellation_reason after cancellation");
     });
 
     const passed = runner.results.filter((r) => r.passed).length;

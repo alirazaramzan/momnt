@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import type { Photographer, PortfolioItem } from "@/lib/types";
 import { VerifiedBadge, PhotoPlaceholder } from "@/components/brand";
 import { MonthCalendar, PackageRow } from "@/components/patterns";
@@ -242,9 +243,65 @@ export function PhotographerProfileClient({
       ? photographer.portfolio
       : DEFAULT_PLACEHOLDERS;
 
-  const heroFrame = portfolioItems[0];
-  const secondaryFrames = portfolioItems.slice(1, 4);
-  const additionalFrames = portfolioItems.slice(4);
+  const THUMBS_PER_PAGE = 9;
+  const totalPhotos = portfolioItems.length;
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [thumbPage, setThumbPage] = useState<number>(0);
+  const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const safeActiveIndex = Math.min(activeIndex, Math.max(0, totalPhotos - 1));
+  const activeFrame = portfolioItems[safeActiveIndex] ?? portfolioItems[0];
+  const totalThumbPages = Math.max(1, Math.ceil(totalPhotos / THUMBS_PER_PAGE));
+  const safeThumbPage = Math.min(thumbPage, totalThumbPages - 1);
+  const thumbStart = safeThumbPage * THUMBS_PER_PAGE;
+  const visibleThumbnails = portfolioItems.slice(
+    thumbStart,
+    thumbStart + THUMBS_PER_PAGE
+  );
+
+  const selectPhotoIndex = useCallback(
+    (nextIndex: number) => {
+      if (totalPhotos === 0) return;
+      const wrapped = ((nextIndex % totalPhotos) + totalPhotos) % totalPhotos;
+      setActiveIndex(wrapped);
+      setThumbPage(Math.floor(wrapped / THUMBS_PER_PAGE));
+    },
+    [totalPhotos]
+  );
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        selectPhotoIndex(safeActiveIndex + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectPhotoIndex(safeActiveIndex - 1);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, safeActiveIndex, selectPhotoIndex]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX;
+    if (typeof endX === "number") {
+      const delta = endX - touchStartX.current;
+      if (Math.abs(delta) >= 40) {
+        selectPhotoIndex(delta < 0 ? safeActiveIndex + 1 : safeActiveIndex - 1);
+      }
+    }
+    touchStartX.current = null;
+  };
 
   // Review stats (average rating and count, which can be zero)
   const reviewCount =
@@ -300,39 +357,131 @@ export function PhotographerProfileClient({
 
         {/* Top 2-column profile layout (1.3fr and 1fr at >=1024px, 1 column below) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-8 lg:gap-12 items-start">
-          {/* Left Column: Portfolio Photos (at 390px, this comes first) */}
-          <div className="space-y-3 w-full">
-            {heroFrame && (
-              <div className="w-full">
-                <PortfolioFrame
-                  item={heroFrame}
-                  photographerName={photographer.name}
-                  hero
-                />
+          {/* Left Column: Interactive Portfolio Gallery (at 390px, this comes first) */}
+          <div className="space-y-4 w-full">
+            {activeFrame && (
+              <div className="relative w-full group">
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={`Open full-screen viewer for photo ${safeActiveIndex + 1} of ${totalPhotos}`}
+                  className="block w-full text-left cursor-zoom-in rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight"
+                >
+                  <div
+                    key={activeFrame.id}
+                    className="transition-opacity duration-200 motion-reduce:transition-none animate-in fade-in motion-reduce:animate-none"
+                  >
+                    <PortfolioFrame
+                      item={activeFrame}
+                      photographerName={photographer.name}
+                      hero
+                    />
+                  </div>
+                </button>
+
+                {totalPhotos > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => selectPhotoIndex(safeActiveIndex - 1)}
+                      aria-label="Previous portfolio photo"
+                      className="absolute left-3 top-[42%] -translate-y-1/2 size-10 flex items-center justify-center rounded-[2px] border border-[#CFCFCB] bg-chalk/90 text-midnight hover:bg-chalk transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight cursor-pointer"
+                    >
+                      <ChevronLeft className="size-4 stroke-[1.5]" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectPhotoIndex(safeActiveIndex + 1)}
+                      aria-label="Next portfolio photo"
+                      className="absolute right-3 top-[42%] -translate-y-1/2 size-10 flex items-center justify-center rounded-[2px] border border-[#CFCFCB] bg-chalk/90 text-midnight hover:bg-chalk transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight cursor-pointer"
+                    >
+                      <ChevronRight className="size-4 stroke-[1.5]" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="font-sans text-xs text-slate tabular-nums">
+                    {safeActiveIndex + 1} / {totalPhotos}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    className="inline-flex items-center gap-1.5 font-sans text-xs text-slate hover:text-midnight transition-colors rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight cursor-pointer"
+                  >
+                    <Expand className="size-3.5 stroke-[1.5]" aria-hidden="true" />
+                    <span>View full screen</span>
+                  </button>
+                </div>
               </div>
             )}
 
-            {secondaryFrames.length > 0 && (
-              <div className="grid grid-cols-3 gap-3 w-full">
-                {secondaryFrames.map((frame) => (
-                  <PortfolioFrame
-                    key={frame.id}
-                    item={frame}
-                    photographerName={photographer.name}
-                  />
-                ))}
-              </div>
-            )}
+            {totalPhotos > 1 && (
+              <div className="space-y-3">
+                <div
+                  className="grid grid-cols-3 gap-3 w-full"
+                  role="listbox"
+                  aria-label="Portfolio thumbnails"
+                >
+                  {visibleThumbnails.map((frame, offset) => {
+                    const actualIndex = thumbStart + offset;
+                    const isSelected = actualIndex === safeActiveIndex;
+                    return (
+                      <button
+                        key={frame.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        aria-label={`Select photo ${actualIndex + 1} of ${totalPhotos}${
+                          frame.caption ? `: ${frame.caption}` : ""
+                        }`}
+                        onClick={() => selectPhotoIndex(actualIndex)}
+                        className={`block w-full text-left rounded-[2px] p-0.5 transition-all duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight ${
+                          isSelected
+                            ? "ring-2 ring-midnight border-b-2 border-b-brass"
+                            : "opacity-80 hover:opacity-100"
+                        }`}
+                      >
+                        <PortfolioFrame
+                          item={frame}
+                          photographerName={photographer.name}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
 
-            {additionalFrames.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full pt-2">
-                {additionalFrames.map((frame) => (
-                  <PortfolioFrame
-                    key={frame.id}
-                    item={frame}
-                    photographerName={photographer.name}
-                  />
-                ))}
+                {totalPhotos > THUMBS_PER_PAGE && (
+                  <div className="flex items-center justify-between pt-1 border-t border-[#CFCFCB]">
+                    <span className="font-sans text-xs text-slate tabular-nums">
+                      Showing {thumbStart + 1}–
+                      {Math.min(thumbStart + THUMBS_PER_PAGE, totalPhotos)} of{" "}
+                      {totalPhotos}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={safeThumbPage === 0}
+                        onClick={() => setThumbPage((p) => Math.max(0, p - 1))}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={safeThumbPage >= totalThumbPages - 1}
+                        onClick={() =>
+                          setThumbPage((p) => Math.min(totalThumbPages - 1, p + 1))
+                        }
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -548,6 +697,105 @@ export function PhotographerProfileClient({
           )}
         </div>
       </div>
+
+      {/* Full-Screen Portfolio Lightbox */}
+      {lightboxOpen && activeFrame && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-screen portfolio viewer"
+          data-surface="dark"
+          className="fixed inset-0 z-50 bg-midnight/95 text-chalk flex flex-col justify-between p-4 sm:p-6 animate-in fade-in duration-150 motion-reduce:animate-none"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {/* Top bar: counter & close */}
+          <div className="flex items-center justify-between gap-4 max-w-[1280px] w-full mx-auto">
+            <span className="font-sans text-sm text-chalk tabular-nums">
+              {safeActiveIndex + 1} / {totalPhotos}
+            </span>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close lightbox"
+              className="inline-flex items-center justify-center size-11 rounded-[2px] border border-[#26324A] text-chalk hover:bg-chalk/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk cursor-pointer"
+            >
+              <X className="size-5 stroke-[1.5]" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Center image with prev/next buttons */}
+          <div
+            className="flex-1 flex items-center justify-center relative my-4 max-w-[1280px] w-full mx-auto min-h-0"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxOpen(false);
+            }}
+          >
+            {totalPhotos > 1 && (
+              <button
+                type="button"
+                onClick={() => selectPhotoIndex(safeActiveIndex - 1)}
+                aria-label="Previous photo"
+                className="absolute left-0 sm:left-2 z-10 inline-flex items-center justify-center size-11 rounded-[2px] border border-[#26324A] bg-midnight/85 text-chalk hover:bg-midnight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk cursor-pointer"
+              >
+                <ChevronLeft className="size-5 stroke-[1.5]" aria-hidden="true" />
+              </button>
+            )}
+
+            <div className="max-h-[78vh] max-w-[88vw] sm:max-w-[78vw] flex items-center justify-center">
+              {activeFrame.src ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  key={activeFrame.id}
+                  src={activeFrame.src}
+                  alt={
+                    activeFrame.caption
+                      ? `${activeFrame.caption} by ${photographer.name}`
+                      : `Portfolio frame ${safeActiveIndex + 1} by ${photographer.name}`
+                  }
+                  className="max-h-[78vh] max-w-full object-contain rounded-[2px] transition-opacity duration-200 motion-reduce:transition-none"
+                />
+              ) : (
+                <div className="w-[320px] sm:w-[560px]">
+                  <PhotoPlaceholder
+                    tone={activeFrame.tone || "warm"}
+                    aspect="3/2"
+                    withCorners={false}
+                    credit={activeFrame.credit || photographer.name}
+                    caption={activeFrame.caption || `No. ${String(safeActiveIndex + 1).padStart(3, "0")}`}
+                  />
+                </div>
+              )}
+            </div>
+
+            {totalPhotos > 1 && (
+              <button
+                type="button"
+                onClick={() => selectPhotoIndex(safeActiveIndex + 1)}
+                aria-label="Next photo"
+                className="absolute right-0 sm:right-2 z-10 inline-flex items-center justify-center size-11 rounded-[2px] border border-[#26324A] bg-midnight/85 text-chalk hover:bg-midnight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalk cursor-pointer"
+              >
+                <ChevronRight className="size-5 stroke-[1.5]" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {/* Bottom caption & credit */}
+          <div className="max-w-[1280px] w-full mx-auto flex items-center justify-between gap-4 border-t border-[#26324A] pt-3 font-sans text-xs text-[#9AA3B5] tabular-nums">
+            <span className="truncate">
+              No.{" "}
+              {typeof activeFrame.number === "number"
+                ? String(activeFrame.number).padStart(3, "0")
+                : activeFrame.number ||
+                  String(safeActiveIndex + 1).padStart(3, "0")}
+              {activeFrame.caption ? `, ${activeFrame.caption}` : ""}
+            </span>
+            <span className="shrink-0">
+              {activeFrame.credit || photographer.name}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Sticky Bottom Button (<1024px / 390px): "Request this date" */}
       <div className="fixed bottom-0 inset-x-0 p-4 bg-chalk/95 backdrop-blur-xs border-t border-[#CFCFCB] z-30 lg:hidden shadow-menu">

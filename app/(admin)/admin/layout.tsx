@@ -1,5 +1,4 @@
 import React, { Suspense } from "react";
-import { PortalLayout } from "@/components/layout";
 import { PortalSessionGuard } from "@/components/layout/PortalSessionGuard";
 import { ADMIN_NAV_ITEMS } from "@/components/layout/nav-config";
 import { Skeleton } from "@/components/ui";
@@ -18,14 +17,13 @@ export default function AdminLayout({
         </div>
       }
     >
-      <PortalSessionGuard allowedRoles={["admin"]} portalPath="/admin">
-        <PortalLayout
-          portalName="Admin"
-          portalPrefix="/admin"
-          navItems={ADMIN_NAV_ITEMS}
-        >
-          {children}
-        </PortalLayout>
+      <PortalSessionGuard
+        allowedRoles={["admin"]}
+        portalPath="/admin"
+        portalName="Admin"
+        navItems={ADMIN_NAV_ITEMS}
+      >
+        {children}
       </PortalSessionGuard>
     </Suspense>
   );

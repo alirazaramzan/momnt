@@ -95,3 +95,22 @@ export function resolvePostAuthRedirect(
   return DASHBOARD_BY_ROLE[role];
 }
 
+/**
+ * Builds the homepage hero search target URL.
+ * Signed-in visitors go straight to `/photographers?...`;
+ * logged-out visitors go through `/sign-in?next=<encoded /photographers?...>`
+ * so their search resumes immediately after authentication.
+ */
+export function buildHomeSearchDestination(
+  params: { city: string; event: string; date: string },
+  signedIn: boolean
+): string {
+  const qsParams = new URLSearchParams();
+  if (params.city.trim()) qsParams.set("city", params.city.trim());
+  if (params.event.trim()) qsParams.set("event", params.event.trim());
+  if (params.date.trim()) qsParams.set("date", params.date.trim());
+  const qs = qsParams.toString();
+  const target = qs ? `/photographers?${qs}` : "/photographers";
+  return signedIn ? target : `/sign-in?next=${encodeURIComponent(target)}`;
+}
+

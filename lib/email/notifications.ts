@@ -8,6 +8,7 @@ import {
   type SendAndNotifyResult,
 } from "@/lib/email/send";
 import {
+  bookingCancelledTemplate,
   bookingDecisionTemplate,
   bookingRequestReceivedTemplate,
   emailVerificationNoteTemplate,
@@ -248,6 +249,76 @@ export async function sendBookingDecision(
 
 export function notifyBookingDecision(params: BookingDecisionParams): void {
   runNonBlocking(() => sendBookingDecision(params));
+}
+
+// ---------------------------------------------------------------------------
+// 3b. Booking cancelled (to the counterparty)
+// ---------------------------------------------------------------------------
+
+export interface BookingCancelledParams {
+  bookingId: string;
+  recipientUserId: string;
+  cancelledByUserId: string;
+  cancelledByRole: "client" | "photographer";
+  eventType: string;
+  eventDate: string;
+  location: string;
+  reason: string;
+}
+
+export async function sendBookingCancelled(
+  params: BookingCancelledParams
+): Promise<SendAndNotifyResult> {
+  const [recipientContact, actorContact] = await Promise.all([
+    resolveUserContact(params.recipientUserId),
+    resolveUserContact(params.cancelledByUserId),
+  ]);
+
+  const cancelledByName =
+    actorContact.fullName?.trim() ||
+    (params.cancelledByRole === "photographer" ? "Your photographer" : "The client");
+
+  const bookingsPath =
+    params.cancelledByRole === "photographer"
+      ? "/client/bookings"
+      : "/photographer/projects";
+
+  const rendered = bookingCancelledTemplate({
+    recipientName: recipientContact.fullName,
+    cancelledByName,
+    cancelledByRole: params.cancelledByRole,
+    eventType: params.eventType,
+    eventDate: params.eventDate,
+    location: params.location,
+    reason: params.reason,
+    bookingsPath,
+  });
+
+  return sendEmailAndRecordNotification({
+    userId: params.recipientUserId,
+    to: recipientContact.email,
+    type: "booking_cancelled",
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    payload: {
+      booking_id: params.bookingId,
+      cancelled_by: params.cancelledByUserId,
+      cancelled_by_role: params.cancelledByRole,
+      cancelled_by_name: cancelledByName,
+      cancellation_reason: params.reason,
+      event_type: params.eventType,
+      event_date: params.eventDate,
+      location: params.location,
+      title: `Booking cancelled by ${cancelledByName}`,
+      message: `${cancelledByName} cancelled ${params.eventType} on ${params.eventDate}. Reason: ${params.reason}`,
+      href: bookingsPath,
+    },
+  });
+}
+
+export function notifyBookingCancelled(params: BookingCancelledParams): void {
+  runNonBlocking(() => sendBookingCancelled(params));
 }
 
 // ---------------------------------------------------------------------------

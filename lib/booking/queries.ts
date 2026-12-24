@@ -57,6 +57,10 @@ export interface EnrichedBookingItem {
   proposedPackageId: string | null;
   proposedPackage: EnrichedBookingPackage | null;
   proposalNote: string | null;
+  cancellationReason: string | null;
+  cancelledBy: string | null;
+  cancelledByName: string | null;
+  cancelledAt: string | null;
   sourceGigId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -125,6 +129,9 @@ export async function enrichBookingRows(
     proposed_date: string | null;
     proposed_package_id: string | null;
     proposal_note: string | null;
+    cancellation_reason?: string | null;
+    cancelled_by?: string | null;
+    cancelled_at?: string | null;
     source_gig_id: string | null;
     created_at: string;
     updated_at: string;
@@ -145,7 +152,7 @@ export async function enrichBookingRows(
   const profileIds = Array.from(
     new Set(
       rows
-        .flatMap((r) => [r.client_id, r.photographer_id])
+        .flatMap((r) => [r.client_id, r.photographer_id, r.cancelled_by ?? null])
         .filter((id): id is string => Boolean(id))
     )
   );
@@ -280,6 +287,12 @@ export async function enrichBookingRows(
       proposedPackageId: row.proposed_package_id,
       proposedPackage: proposedPkg,
       proposalNote: row.proposal_note,
+      cancellationReason: row.cancellation_reason ?? null,
+      cancelledBy: row.cancelled_by ?? null,
+      cancelledByName: row.cancelled_by
+        ? partyName(row.cancelled_by, profileMap.get(row.cancelled_by)?.full_name)
+        : null,
+      cancelledAt: row.cancelled_at ?? null,
       sourceGigId: row.source_gig_id,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -321,7 +334,7 @@ export async function loadClientBookings(): Promise<
   const { data: rows, error: bookingsError } = await supabase
     .from("bookings")
     .select(
-      "id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, price, deposit_amount, requirements, status, proposed_date, proposed_package_id, proposal_note, source_gig_id, created_at, updated_at"
+      "id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, price, deposit_amount, requirements, status, proposed_date, proposed_package_id, proposal_note, cancellation_reason, cancelled_by, cancelled_at, source_gig_id, created_at, updated_at"
     )
     .eq("client_id", user.id)
     .order("event_date", { ascending: true })
@@ -379,7 +392,7 @@ export async function loadPhotographerBookingsAndPackages(): Promise<
     supabase
       .from("bookings")
       .select(
-        "id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, price, deposit_amount, requirements, status, proposed_date, proposed_package_id, proposal_note, source_gig_id, created_at, updated_at"
+        "id, client_id, photographer_id, package_id, event_type, event_date, start_time, location, duration_hours, guests, budget, price, deposit_amount, requirements, status, proposed_date, proposed_package_id, proposal_note, cancellation_reason, cancelled_by, cancelled_at, source_gig_id, created_at, updated_at"
       )
       .eq("photographer_id", user.id)
       .order("event_date", { ascending: true })

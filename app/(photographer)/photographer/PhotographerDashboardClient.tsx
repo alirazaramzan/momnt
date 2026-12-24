@@ -95,6 +95,7 @@ export function PhotographerDashboardClient({
   const [proposedDate, setProposedDate] = useState("");
   const [proposedPackageId, setProposedPackageId] = useState("");
   const [proposalNote, setProposalNote] = useState("");
+  const [declineNote, setDeclineNote] = useState("");
   const [dialogError, setDialogError] = useState("");
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
@@ -143,6 +144,7 @@ export function PhotographerDashboardClient({
     setProposedDate(req.proposedDate ?? req.isoDate ?? "");
     setProposedPackageId(req.proposedPackageId ?? req.packageId ?? "");
     setProposalNote(req.proposalNote ?? "");
+    setDeclineNote("");
     setDialogError("");
   };
 
@@ -159,6 +161,9 @@ export function PhotographerDashboardClient({
       const result = await transitionBookingStatus({
         booking_id: selectedRequest.id,
         next_status: nextStatus,
+        ...(nextStatus === "rejected" && declineNote.trim()
+          ? { note: declineNote.trim() }
+          : {}),
       });
 
       if (result.ok) {
@@ -570,6 +575,22 @@ export function PhotographerDashboardClient({
                     </div>
                   </div>
                 )}
+              </div>
+            )}
+
+            {!showProposeFields && selectedRequest?.isLiveBooking && (
+              <div className="space-y-1.5 pt-2 border-t border-[#CFCFCB]">
+                <Label htmlFor="dash-decline-note" optional>
+                  Decline note for client (if declining)
+                </Label>
+                <Textarea
+                  id="dash-decline-note"
+                  value={declineNote}
+                  maxLength={300}
+                  onChange={(e) => setDeclineNote(e.target.value)}
+                  placeholder="Optional reason if you need to decline this date..."
+                  className="min-h-[64px]"
+                />
               </div>
             )}
           </div>

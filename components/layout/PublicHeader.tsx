@@ -9,11 +9,14 @@ import { signOutSession } from "@/app/(auth)/actions";
 import { dashboardPathForRole, type UserRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
+import { UserAvatarMenu } from "./UserAvatarMenu";
 
 export interface PublicHeaderViewer {
   signedIn: boolean;
+  id?: string | null;
   role: UserRole | null;
   fullName?: string | null;
+  avatarUrl?: string | null;
 }
 
 interface NavLinkItem {
@@ -78,10 +81,26 @@ export function PublicHeader({
   const [signingOut, startSignOut] = useTransition();
 
   const navLinks = linksForViewer(viewer);
-  const isSignedIn = viewer.signedIn && viewer.role !== null;
+  const isSignedIn = Boolean(viewer.signedIn && viewer.role && viewer.id);
   const portalHref = isSignedIn ? dashboardPathForRole(viewer.role) : null;
   const portalLabel =
     isSignedIn && viewer.role ? portalLabelForRole(viewer.role) : null;
+  const profileHref =
+    isSignedIn && viewer.role === "photographer" && viewer.id
+      ? `/photographers/${viewer.id}`
+      : isSignedIn && viewer.role === "vendor"
+      ? "/vendor/settings"
+      : isSignedIn && viewer.role === "admin"
+      ? "/admin"
+      : "/client/settings";
+  const settingsHref =
+    isSignedIn && viewer.role === "photographer"
+      ? "/photographer/settings"
+      : isSignedIn && viewer.role === "vendor"
+      ? "/vendor/settings"
+      : isSignedIn && viewer.role === "admin"
+      ? "/admin"
+      : "/client/settings";
 
   const handleSignOut = () => {
     setMobileMenuOpen(false);
@@ -130,9 +149,9 @@ export function PublicHeader({
           </nav>
         </div>
 
-        {/* Right side: Auth or role-scoped portal actions & mobile hamburger */}
-        <div className="flex items-center gap-2">
-          {isSignedIn && portalHref && portalLabel ? (
+        {/* Right side: Auth buttons when logged out, or portal link + avatar dropdown when signed in */}
+        <div className="flex items-center gap-3">
+          {isSignedIn && portalHref && portalLabel && viewer.role && viewer.id ? (
             <>
               <Link
                 href={portalHref}
@@ -147,16 +166,14 @@ export function PublicHeader({
                   {portalLabel}
                 </Button>
               </Link>
-              <Button
-                type="button"
-                variant="quiet"
-                size="md"
-                disabled={signingOut}
-                onClick={handleSignOut}
-                className="hidden sm:inline-flex text-sm font-sans font-medium"
-              >
-                {signingOut ? "Signing out..." : "Sign out"}
-              </Button>
+              <UserAvatarMenu
+                user={{
+                  id: viewer.id,
+                  role: viewer.role,
+                  fullName: viewer.fullName ?? "Account",
+                  avatarUrl: viewer.avatarUrl ?? null,
+                }}
+              />
             </>
           ) : (
             <>
@@ -240,11 +257,25 @@ export function PublicHeader({
                 >
                   {portalLabel}
                 </Link>
+                <Link
+                  href={profileHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2 font-sans text-sm font-medium text-midnight/80 hover:text-midnight"
+                >
+                  Profile
+                </Link>
+                <Link
+                  href={settingsHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2 font-sans text-sm font-medium text-midnight/80 hover:text-midnight"
+                >
+                  Account settings
+                </Link>
                 <button
                   type="button"
                   disabled={signingOut}
                   onClick={handleSignOut}
-                  className="block w-full text-left py-2.5 font-sans text-base font-medium text-slate hover:text-midnight"
+                  className="block w-full text-left py-2.5 font-sans text-sm font-medium text-alert hover:opacity-80"
                 >
                   {signingOut ? "Signing out..." : "Sign out"}
                 </button>

@@ -1,5 +1,4 @@
 import React, { Suspense } from "react";
-import { PortalLayout } from "@/components/layout";
 import { PortalSessionGuard } from "@/components/layout/PortalSessionGuard";
 import { VENDOR_NAV_ITEMS } from "@/components/layout/nav-config";
 import { Skeleton } from "@/components/ui";
@@ -18,14 +17,13 @@ export default function VendorLayout({
         </div>
       }
     >
-      <PortalSessionGuard allowedRoles={["vendor"]} portalPath="/vendor">
-        <PortalLayout
-          portalName="Vendor"
-          portalPrefix="/vendor"
-          navItems={VENDOR_NAV_ITEMS}
-        >
-          {children}
-        </PortalLayout>
+      <PortalSessionGuard
+        allowedRoles={["vendor"]}
+        portalPath="/vendor"
+        portalName="Vendor"
+        navItems={VENDOR_NAV_ITEMS}
+      >
+        {children}
       </PortalSessionGuard>
     </Suspense>
   );

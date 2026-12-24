@@ -84,6 +84,62 @@ export async function runScenariosAToC(
       "handle_new_user trigger must downgrade role='admin' to 'client'"
     );
     assert.equal(profile.full_name, "Attempted Admin");
+
+    // Verify all 4 self-service roles in Zod (and Agency requiring business_name)
+    for (const validRole of ["client", "photographer", "vendor"] as const) {
+      const okRes = signUpSchema.safeParse({
+        full_name: "Role Test",
+        email: `role-${validRole}@momnt-qa.local`,
+        password: "StrongPassword123!",
+        role: validRole,
+      });
+      assert.equal(okRes.success, true, `signUpSchema should accept role=${validRole}`);
+    }
+
+    const agencyMissingBiz = signUpSchema.safeParse({
+      full_name: "Agency Owner",
+      email: "agency-no-biz@momnt-qa.local",
+      password: "StrongPassword123!",
+      role: "agency",
+    });
+    assert.equal(
+      agencyMissingBiz.success,
+      false,
+      "signUpSchema must require business_name when role=agency"
+    );
+
+    const agencyOk = signUpSchema.safeParse({
+      full_name: "Agency Owner",
+      business_name: "Indus Events Studio",
+      email: "agency-ok@momnt-qa.local",
+      password: "StrongPassword123!",
+      role: "agency",
+    });
+    assert.equal(agencyOk.success, true, "signUpSchema should accept role=agency with business_name");
+
+    // Verify handle_new_user persists role='agency' + business_name
+    const { data: agencyCreated, error: agCreateErr } = await admin.auth.admin.createUser({
+      email: `qa-agency-meta-${suffix}@momnt-qa.local`,
+      password: `QaPass!${suffix}9`,
+      email_confirm: true,
+      user_metadata: {
+        role: "agency",
+        full_name: "QA Agency Meta",
+        business_name: "QA Agency Studio",
+      },
+    });
+    assert.ifError(agCreateErr);
+    assert.ok(agencyCreated.user?.id);
+    tracker.userIds.push(agencyCreated.user.id);
+
+    const { data: agProf, error: agProfErr } = await admin
+      .from("profiles")
+      .select("role, full_name, business_name")
+      .eq("id", agencyCreated.user.id)
+      .single();
+    assert.ifError(agProfErr);
+    assert.equal(agProf.role, "agency");
+    assert.equal(agProf.business_name, "QA Agency Studio");
   });
 
   await runner.run("a", "Profile row is auto-created for all self-service roles", async () => {

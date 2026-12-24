@@ -412,7 +412,7 @@ export function PhotographersSearchClient({
 
       {/* 6. Photographer or Videographer */}
       <div className="space-y-1.5">
-        <Label htmlFor="filter-role">Professional</Label>
+        <Label htmlFor="filter-role">Profession</Label>
         <Select
           id="filter-role"
           value={role}
@@ -625,6 +625,7 @@ export function PhotographersSearchClient({
                       onCompareChange={(checked) =>
                         handleToggleCompare(ph.id, checked)
                       }
+                      profileHref={`/photographers/${ph.id}`}
                       onBook={() =>
                         router.push(`/book/${ph.id}${dateParam}`)
                       }
@@ -964,7 +965,7 @@ export function PhotographersSearchClient({
                               router.push(`/photographers/${ph.id}`);
                             }}
                           >
-                            View profile
+                            View Profile
                           </Button>
                         </div>
                       </TableCell>

@@ -4,53 +4,71 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormField } from "@/components/patterns";
-import { Button, Label } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { Button, Label, PasswordInput, Select } from "@/components/ui";
+import type { SignupRole } from "@/lib/validators/auth";
 import { signUp } from "../actions";
 
-interface RoleOption {
-  id: "client" | "photographer" | "vendor";
-  title: string;
-  detail: string;
-  requiresVerification: boolean;
-}
-
-const ROLES: RoleOption[] = [
-  {
-    id: "client",
-    title: "Client or agency",
-    detail: "Book or post a gig",
-    requiresVerification: false,
-  },
-  {
-    id: "photographer",
-    title: "Photographer or mentor",
-    detail: "Verification follows",
-    requiresVerification: true,
-  },
-  {
-    id: "vendor",
-    title: "Vendor or location owner",
-    detail: "Verification follows",
-    requiresVerification: true,
-  },
+const ROLE_OPTIONS: Array<{ value: SignupRole; label: string; note: string }> = [
+  { value: "client", label: "Client", note: "Book photographers or post an event gig." },
+  { value: "agency", label: "Agency", note: "Manage multi-event bookings and briefs for clients." },
+  { value: "photographer", label: "Photographer", note: "Build your portfolio and submit for verification." },
+  { value: "vendor", label: "Vendor", note: "List verified studios, equipment, or production services." },
 ];
 
-function SignUpForm() {
+function SignInSwitchLink() {
   const searchParams = useSearchParams();
-  const nextParam = searchParams.get("next") ?? undefined;
-  const [selectedRole, setSelectedRole] = useState<RoleOption["id"]>("client");
+  const nextParam = searchParams.get("next");
+  return (
+    <Link
+      href={
+        nextParam
+          ? `/sign-in?next=${encodeURIComponent(nextParam)}`
+          : "/sign-in"
+      }
+      className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+    >
+      Sign in
+    </Link>
+  );
+}
+
+export default function SignUpPage() {
+  const [selectedRole, setSelectedRole] = useState<SignupRole>("client");
   const [fullName, setFullName] = useState("");
+  const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullNameError, setFullNameError] = useState("");
+  const [businessNameError, setBusinessNameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [roleError, setRoleError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  const activeRoleMeta =
+    ROLE_OPTIONS.find((opt) => opt.value === selectedRole) ?? ROLE_OPTIONS[0];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     let valid = true;
+
+    if (!fullName.trim() || fullName.trim().length < 2) {
+      setFullNameError("Enter your full name");
+      valid = false;
+    } else {
+      setFullNameError("");
+    }
+
+    if (selectedRole === "agency") {
+      if (!businessName.trim() || businessName.trim().length < 2) {
+        setBusinessNameError("Enter your agency or business name");
+        valid = false;
+      } else {
+        setBusinessNameError("");
+      }
+    } else {
+      setBusinessNameError("");
+    }
 
     // Validate email
     if (!email.trim() || !email.includes("@") || !email.includes(".")) {
@@ -70,11 +88,17 @@ function SignUpForm() {
 
     if (!valid) return;
 
+    const nextParam =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("next") ?? undefined
+        : undefined;
+
     // On success the server action redirects to /sign-in with a
     // "check your email" message, because email confirmation is required.
     setIsLoading(true);
     const result = await signUp({
       full_name: fullName,
+      business_name: selectedRole === "agency" ? businessName : undefined,
       email,
       password,
       role: selectedRole,
@@ -83,25 +107,10 @@ function SignUpForm() {
     setIsLoading(false);
     if (!result.ok) {
       setFullNameError(result.fieldErrors.full_name ?? "");
-      setEmailError(result.fieldErrors.email ?? result.fieldErrors.role ?? result.formError ?? "");
+      setBusinessNameError(result.fieldErrors.business_name ?? "");
+      setRoleError(result.fieldErrors.role ?? "");
+      setEmailError(result.fieldErrors.email ?? result.formError ?? "");
       setPasswordError(result.fieldErrors.password ?? "");
-    }
-  };
-
-  const handleRoleKeyDown = (e: React.KeyboardEvent, index: number) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setSelectedRole(ROLES[index].id);
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      const nextIndex = (index + 1) % ROLES.length;
-      setSelectedRole(ROLES[nextIndex].id);
-      document.getElementById(`role-${ROLES[nextIndex].id}`)?.focus();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      const prevIndex = (index - 1 + ROLES.length) % ROLES.length;
-      setSelectedRole(ROLES[prevIndex].id);
-      document.getElementById(`role-${ROLES[prevIndex].id}`)?.focus();
     }
   };
 
@@ -118,47 +127,62 @@ function SignUpForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        {/* Role selector as a radio group */}
-        <div className="space-y-2">
-          <Label id="role-group-label" className="font-sans text-sm font-medium text-slate block">
-            I am joining as
-          </Label>
-
-          <div
-            role="radiogroup"
-            aria-labelledby="role-group-label"
-            className="space-y-2"
+        {/* Role selector dropdown */}
+        <div className="space-y-1.5">
+          <Label htmlFor="signup-role">I am joining as</Label>
+          <Select
+            id="signup-role"
+            name="role"
+            value={selectedRole}
+            onChange={(e) => {
+              const nextRole = e.target.value as SignupRole;
+              setSelectedRole(nextRole);
+              if (roleError) setRoleError("");
+              if (nextRole !== "agency" && businessNameError) {
+                setBusinessNameError("");
+              }
+            }}
+            aria-invalid={Boolean(roleError)}
+            aria-describedby="signup-role-hint"
           >
-            {ROLES.map((role, idx) => {
-              const isSelected = selectedRole === role.id;
-              return (
-                <div
-                  key={role.id}
-                  id={`role-${role.id}`}
-                  role="radio"
-                  aria-checked={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => setSelectedRole(role.id)}
-                  onKeyDown={(e) => handleRoleKeyDown(e, idx)}
-                  className={cn(
-                    "flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 p-3 sm:p-3.5 transition-colors cursor-pointer select-none outline-none",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]",
-                    isSelected
-                      ? "border border-midnight border-l-[3px] border-l-brass bg-muted/20"
-                      : "border border-[#CFCFCB] bg-transparent hover:bg-muted/10"
-                  )}
-                >
-                  <span className="font-sans text-sm font-medium text-midnight">
-                    {role.title}
-                  </span>
-                  <span className="font-sans text-xs text-slate">
-                    {role.detail}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+            {ROLE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </Select>
+          <p id="signup-role-hint" className="font-sans text-xs text-slate">
+            {activeRoleMeta.note}
+          </p>
+          {roleError && (
+            <p
+              role="alert"
+              className="text-xs text-alert font-medium font-sans leading-tight mt-1"
+            >
+              {roleError}
+            </p>
+          )}
         </div>
+
+        {/* Business / Agency name (shown only when Agency role is selected) */}
+        {selectedRole === "agency" && (
+          <FormField
+            id="signup-business-name"
+            label="Business or agency name"
+            error={businessNameError}
+            inputProps={{
+              type: "text",
+              name: "business_name",
+              autoComplete: "organization",
+              value: businessName,
+              onChange: (e) => {
+                setBusinessName(e.target.value);
+                if (businessNameError) setBusinessNameError("");
+              },
+              placeholder: "e.g. Indus Events Studio",
+            }}
+          />
+        )}
 
         {/* Full Name Field */}
         <FormField
@@ -193,22 +217,36 @@ function SignUpForm() {
           }}
         />
 
-        {/* Password Field */}
-        <FormField
-          id="signup-password"
-          label="Password"
-          error={passwordError}
-          inputProps={{
-            type: "password",
-            autoComplete: "new-password",
-            value: password,
-            onChange: (e) => {
+        {/* Password Field with show/hide eye toggle */}
+        <div className="space-y-1.5">
+          <Label htmlFor="signup-password">Password</Label>
+          <PasswordInput
+            id="signup-password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => {
               setPassword(e.target.value);
               if (passwordError) setPasswordError("");
-            },
-            placeholder: "At least 8 characters",
-          }}
-        />
+            }}
+            placeholder="At least 8 characters"
+            aria-invalid={Boolean(passwordError)}
+            aria-describedby={passwordError ? "signup-password-error" : undefined}
+            className={
+              passwordError
+                ? "border-alert focus-visible:outline-alert"
+                : undefined
+            }
+          />
+          {passwordError && (
+            <p
+              id="signup-password-error"
+              role="alert"
+              className="text-xs text-alert font-medium font-sans leading-tight mt-1"
+            >
+              {passwordError}
+            </p>
+          )}
+        </div>
 
         {/* Single Primary Action Button */}
         <div className="pt-2">
@@ -228,26 +266,20 @@ function SignUpForm() {
       <div className="text-center pt-2">
         <p className="font-sans text-xs text-slate">
           Already here?{" "}
-          <Link
-            href={
-              nextParam
-                ? `/sign-in?next=${encodeURIComponent(nextParam)}`
-                : "/sign-in"
+          <Suspense
+            fallback={
+              <Link
+                href="/sign-in"
+                className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+              >
+                Sign in
+              </Link>
             }
-            className="font-medium text-midnight hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
           >
-            Sign in
-          </Link>
+            <SignInSwitchLink />
+          </Suspense>
         </p>
       </div>
     </div>
-  );
-}
-
-export default function SignUpPage() {
-  return (
-    <Suspense fallback={null}>
-      <SignUpForm />
-    </Suspense>
   );
 }

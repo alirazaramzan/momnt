@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { dashboardPathForRole, type UserRole } from "@/lib/auth/roles";
@@ -10,14 +11,18 @@ export interface ServerSessionUser {
   role: UserRole;
   fullName: string;
   city: string | null;
+  avatarUrl: string | null;
 }
 
 /**
  * Reads the authenticated user directly from Supabase Auth (`getUser()`)
  * and resolves their role from `public.profiles`.
+ * Calls `connection()` so Next.js 16 Cache Components always evaluates
+ * session-dependent UI dynamically per request without prerender leakage.
  * Returns `null` when signed out or when no profile row exists.
  */
 export async function getServerSessionUser(): Promise<ServerSessionUser | null> {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
@@ -27,7 +32,7 @@ export async function getServerSessionUser(): Promise<ServerSessionUser | null> 
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, city")
+    .select("role, full_name, city, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -39,6 +44,7 @@ export async function getServerSessionUser(): Promise<ServerSessionUser | null> 
     role: profile.role,
     fullName: profile.full_name ?? user.email ?? "Account",
     city: profile.city,
+    avatarUrl: profile.avatar_url ?? null,
   };
 }
 

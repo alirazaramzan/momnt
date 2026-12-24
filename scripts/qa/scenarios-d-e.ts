@@ -95,12 +95,44 @@ export async function runScenariosDToE(
     );
     assert.equal(bk!.duration_hours, 6, "Server must fill default duration_hours from package");
 
-    // Clean up by cancelling as client
-    const { error: cancelErr } = await ctx.client.client
+    // Cancelling without a reason must fail at DB level
+    const { error: missingReasonErr } = await ctx.client.client
       .from("bookings")
       .update({ status: "cancelled" })
       .eq("id", bk!.id);
+    assert.ok(
+      missingReasonErr,
+      "Cancelling without cancellation_reason must be rejected by DB trigger"
+    );
+
+    // Clean up by cancelling as client with a valid reason
+    const { error: cancelErr } = await ctx.client.client
+      .from("bookings")
+      .update({
+        status: "cancelled",
+        cancellation_reason: "Change of plans",
+      })
+      .eq("id", bk!.id);
     assert.ifError(cancelErr);
+
+    // Verify stamped audit fields & strict post-cancellation immutability
+    const { data: cancelledRow } = await ctx.client.client
+      .from("bookings")
+      .select("cancellation_reason, cancelled_by, cancelled_at")
+      .eq("id", bk!.id)
+      .single();
+    assert.equal(cancelledRow?.cancellation_reason, "Change of plans");
+    assert.equal(cancelledRow?.cancelled_by, ctx.client.id);
+    assert.ok(cancelledRow?.cancelled_at, "cancelled_at must be stamped");
+
+    const { error: mutateReasonErr } = await ctx.client.client
+      .from("bookings")
+      .update({ cancellation_reason: "Tampered reason" })
+      .eq("id", bk!.id);
+    assert.ok(
+      mutateReasonErr,
+      "cancellation_reason must be immutable after cancellation"
+    );
   });
 
   await runner.run("d", "Unverified photographer and unavailable calendar dates are rejected", async () => {
@@ -221,7 +253,10 @@ export async function runScenariosDToE(
     // Cancel winner -> calendar flips back to 'available'
     const { error: cancelWinnerErr } = await ctx.ph1.client
       .from("bookings")
-      .update({ status: "cancelled" })
+      .update({
+        status: "cancelled",
+        cancellation_reason: "Date or location changed",
+      })
       .eq("id", winnerId);
     assert.ifError(cancelWinnerErr);
 
@@ -331,7 +366,17 @@ export async function runScenariosDToE(
     tracker.bookingIds.push(dcBk!.id);
     assert.ifError((await ctx.ph1.client.from("bookings").update({ status: "accepted" }).eq("id", dcBk!.id)).error);
     assert.ifError((await ctx.client.client.from("bookings").update({ status: "deposit_paid" }).eq("id", dcBk!.id)).error);
-    assert.ifError((await ctx.client.client.from("bookings").update({ status: "cancelled" }).eq("id", dcBk!.id)).error);
+    assert.ifError(
+      (
+        await ctx.client.client
+          .from("bookings")
+          .update({
+            status: "cancelled",
+            cancellation_reason: "Budget issue",
+          })
+          .eq("id", dcBk!.id)
+      ).error
+    );
 
     const { data: freedAfterDepCancel } = await ctx.ph1.client
       .from("availability")
@@ -422,7 +467,13 @@ export async function runScenariosDToE(
     assert.equal(acceptedProp!.proposed_package_id, null);
 
     // Cancel to keep calendar clean
-    await ctx.client.client.from("bookings").update({ status: "cancelled" }).eq("id", bk!.id);
+    await ctx.client.client
+      .from("bookings")
+      .update({
+        status: "cancelled",
+        cancellation_reason: "Change of plans",
+      })
+      .eq("id", bk!.id);
   });
 
   // =========================================================================

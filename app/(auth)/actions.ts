@@ -40,14 +40,14 @@ async function siteUrl(): Promise<string> {
 // Sign up
 // ---------------------------------------------------------------------------
 
-type SignUpField = "full_name" | "email" | "password" | "role";
+type SignUpField = "full_name" | "business_name" | "email" | "password" | "role";
 
 export async function signUp(input: unknown): Promise<AuthActionResult<SignUpField>> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, fieldErrors: toFieldErrors<SignUpField>(parsed.error) };
   }
-  const { full_name, email, password, role, next } = parsed.data;
+  const { full_name, business_name, email, password, role, next } = parsed.data;
   const validNext = safeNextPath(next);
   const callbackBase = `${await siteUrl()}/auth/callback`;
   const emailRedirectTo = validNext
@@ -61,7 +61,11 @@ export async function signUp(input: unknown): Promise<AuthActionResult<SignUpFie
     options: {
       emailRedirectTo,
       // Read by the handle_new_user trigger. The trigger also refuses "admin".
-      data: { full_name, role },
+      data: {
+        full_name,
+        role,
+        ...(role === "agency" && business_name ? { business_name } : {}),
+      },
     },
   });
 

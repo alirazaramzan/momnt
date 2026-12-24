@@ -1,8 +1,10 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
+import { LocalImageSlot } from "@/components/brand/LocalImageSlot";
 import { Button, Card, Skeleton } from "@/components/ui";
 import { dashboardPathForRole } from "@/lib/auth/roles";
 import { getServerSessionUser } from "@/lib/auth/session";
+import { localPublicImageExists } from "@/lib/images/local-slots";
 
 /**
  * Public read-only landing page for the Momnt gig board.
@@ -73,9 +75,44 @@ async function PublicGigsActions() {
   );
 }
 
+const GIG_STEPS = [
+  {
+    id: "share-brief",
+    title: "1. Share your brief",
+    body: "Set the city, event date, hours, budget range, and bidding deadline.",
+    src: "/images/gigs/share-brief.jpg",
+    alt: "Client reviewing event moodboard and photography brief",
+    tone: "warm" as const,
+    caption: { number: "001", event: "Brief", aperture: "f/2.0" },
+  },
+  {
+    id: "private-bids",
+    title: "2. Receive private bids",
+    body: "Only verified photographers can bid, and competing bids stay hidden from other photographers.",
+    src: "/images/gigs/private-bids.jpg",
+    alt: "Verified photographer preparing a proposal and portfolio samples",
+    tone: "midnight" as const,
+    caption: { number: "002", event: "Proposals", aperture: "f/1.8" },
+  },
+  {
+    id: "award-booking",
+    title: "3. Award into a booking",
+    body: "Choosing a bid automatically creates the booking and holds the date on the photographer's calendar.",
+    src: "/images/gigs/award-booking.jpg",
+    alt: "Confirmed event photography shoot on location",
+    tone: "slate" as const,
+    caption: { number: "003", event: "Confirmed", aperture: "f/2.8" },
+  },
+];
+
 export default function PublicGigsPage() {
+  const stepAvailability = GIG_STEPS.map((step) => ({
+    ...step,
+    available: localPublicImageExists(step.src),
+  }));
+
   return (
-    <div className="max-w-[1120px] mx-auto px-6 py-12 md:py-16">
+    <div className="max-w-[1120px] mx-auto px-6 py-12 md:py-16 space-y-10">
       <div className="max-w-2xl space-y-6">
         <div className="border-t border-[#C2A267] pt-5 space-y-3">
           <p className="font-sans text-xs text-slate">Momnt gig board</p>
@@ -100,36 +137,33 @@ export default function PublicGigsPage() {
         >
           <PublicGigsActions />
         </Suspense>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#CFCFCB]">
-          <Card className="p-5 space-y-1.5">
-            <h2 className="font-sans text-sm font-semibold text-midnight">
-              1. Share your brief
-            </h2>
-            <p className="font-sans text-xs text-slate leading-relaxed">
-              Set the city, event date, hours, budget range, and bidding
-              deadline.
-            </p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[#CFCFCB]">
+        {stepAvailability.map((step) => (
+          <Card key={step.id} className="overflow-hidden flex flex-col">
+            <LocalImageSlot
+              src={step.src}
+              available={step.available}
+              alt={step.alt}
+              width={800}
+              height={600}
+              sizes="(max-width: 640px) 100vw, 33vw"
+              tone={step.tone}
+              aspect="4/3"
+              caption={step.caption}
+              className="border-0 rounded-none"
+            />
+            <div className="p-5 space-y-1.5">
+              <h2 className="font-sans text-sm font-semibold text-midnight">
+                {step.title}
+              </h2>
+              <p className="font-sans text-xs text-slate leading-relaxed">
+                {step.body}
+              </p>
+            </div>
           </Card>
-          <Card className="p-5 space-y-1.5">
-            <h2 className="font-sans text-sm font-semibold text-midnight">
-              2. Receive private bids
-            </h2>
-            <p className="font-sans text-xs text-slate leading-relaxed">
-              Only verified photographers can bid, and competing bids stay
-              hidden from other photographers.
-            </p>
-          </Card>
-          <Card className="p-5 space-y-1.5">
-            <h2 className="font-sans text-sm font-semibold text-midnight">
-              3. Award into a booking
-            </h2>
-            <p className="font-sans text-xs text-slate leading-relaxed">
-              Choosing a bid automatically creates the booking and holds the
-              date on the photographer&apos;s calendar.
-            </p>
-          </Card>
-        </div>
+        ))}
       </div>
     </div>
   );

@@ -2,11 +2,16 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { VerificationStatus } from "@/lib/types";
 import type { PortfolioImageRow } from "@/lib/validators/portfolio";
+import {
+  loadUserVerificationBanner,
+  type UserVerificationBannerInfo,
+} from "@/lib/verification/queries";
 
 export interface PortfolioScreenData {
   userId: string;
   photographerName: string;
   verificationStatus: VerificationStatus;
+  verificationBanner: UserVerificationBannerInfo | null;
   images: PortfolioImageRow[];
 }
 
@@ -42,16 +47,23 @@ export async function loadPortfolio(): Promise<PortfolioLoadResult> {
     .maybeSingle();
   if (phError) return { status: "error" };
 
-  const { data: rows, error: imagesError } = await supabase
-    .from("portfolio_images")
-    .select("id, storage_path, caption, sort_order, created_at")
-    .eq("photographer_id", user.id)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-  if (imagesError) return { status: "error" };
+  const verificationStatus: VerificationStatus =
+    photographerProfile?.verification_status ?? "pending";
+
+  const [imagesRes, verificationBanner] = await Promise.all([
+    supabase
+      .from("portfolio_images")
+      .select("id, storage_path, caption, sort_order, created_at")
+      .eq("photographer_id", user.id)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+    loadUserVerificationBanner(verificationStatus),
+  ]);
+
+  if (imagesRes.error) return { status: "error" };
 
   const bucket = supabase.storage.from("portfolio");
-  const images: PortfolioImageRow[] = (rows ?? []).map((row) => ({
+  const images: PortfolioImageRow[] = (imagesRes.data ?? []).map((row) => ({
     id: row.id,
     storage_path: row.storage_path,
     public_url: bucket.getPublicUrl(row.storage_path).data.publicUrl,
@@ -65,7 +77,8 @@ export async function loadPortfolio(): Promise<PortfolioLoadResult> {
     data: {
       userId: user.id,
       photographerName: profile.full_name?.trim() || "Photographer",
-      verificationStatus: photographerProfile?.verification_status ?? "pending",
+      verificationStatus,
+      verificationBanner,
       images,
     },
   };
