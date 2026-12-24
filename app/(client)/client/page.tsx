@@ -5,6 +5,7 @@ import { EmptyState, PackageRow, SectionHeader } from "@/components/patterns";
 import { Button, Card, Chip, Skeleton } from "@/components/ui";
 import { dashboardPathForRole } from "@/lib/auth/roles";
 import { getServerSessionUser } from "@/lib/auth/session";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import { loadClientBookings } from "@/lib/booking/queries";
 import {
   bookingStatusChipVariant,
@@ -99,7 +100,7 @@ async function ClientOverviewContent() {
         </div>
 
         {!primaryBooking ? (
-          <EmptyState message="No upcoming bookings yet. Browse verified photographers to request your event date." />
+          <EmptyState message={BRAND_COPY.emptyStates.noBookingsClient} />
         ) : (
           <Card className="p-6 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -156,7 +157,7 @@ async function ClientOverviewContent() {
           Active gig inquiries
         </h3>
         {!latestGig ? (
-          <EmptyState message="No gigs posted yet. Post a brief to invite private bids from verified photographers." />
+          <EmptyState message={BRAND_COPY.emptyStates.noGigsClient} />
         ) : (
           <Card className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">

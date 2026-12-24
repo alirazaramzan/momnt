@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui";
 import { signOutSession } from "@/app/(auth)/actions";
 import { dashboardPathForRole, type UserRole } from "@/lib/auth/roles";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 import { UserAvatarMenu } from "./UserAvatarMenu";
@@ -112,14 +113,14 @@ export function PublicHeader({
   };
 
   return (
-    <header className="w-full bg-chalk border-b border-[#CFCFCB] sticky top-0 z-40">
-      <div className="max-w-[1120px] mx-auto px-6 h-16 flex items-center justify-between">
+    <header className="w-full bg-ivory/95 backdrop-blur-xs border-b border-border sticky top-0 z-40">
+      <div className="max-w-[1160px] mx-auto px-6 h-16 flex items-center justify-between">
         {/* Left: Logo */}
         <div className="flex items-center gap-8">
           <Link
             href="/"
             aria-label="Momnt home"
-            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron rounded-[4px]"
           >
             <Logo size="sm" />
           </Link>
@@ -136,9 +137,9 @@ export function PublicHeader({
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px] py-1",
+                    "relative font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron rounded-[4px] py-1",
                     isActive
-                      ? "text-midnight font-semibold"
+                      ? "text-midnight font-semibold after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:rounded-full after:bg-brand-gradient"
                       : "text-midnight/80 hover:text-midnight"
                   )}
                 >
@@ -187,20 +188,22 @@ export function PublicHeader({
                   size="md"
                   className="text-sm font-sans font-medium"
                 >
-                  Sign in
+                  {BRAND_COPY.nav.signIn}
                 </Button>
               </Link>
               <Link
                 href="/sign-up"
+                aria-label={BRAND_COPY.nav.signUpAriaLabel}
                 tabIndex={-1}
                 className="hidden sm:inline-flex"
               >
                 <Button
-                  variant="secondary"
+                  variant="saffron"
                   size="md"
-                  className="text-sm font-sans font-medium"
+                  aria-label={BRAND_COPY.nav.signUpAriaLabel}
+                  className="text-sm font-sans"
                 >
-                  Sign up
+                  {BRAND_COPY.nav.signUp}
                 </Button>
               </Link>
             </>
@@ -212,7 +215,7 @@ export function PublicHeader({
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="md:hidden p-2 text-midnight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]"
+            className="md:hidden p-2 text-midnight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron rounded-[4px]"
           >
             {mobileMenuOpen ? (
               <X className="size-5 stroke-[1.5]" />
@@ -227,7 +230,7 @@ export function PublicHeader({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#CFCFCB] bg-chalk px-6 py-4 space-y-3 animate-in fade-in duration-200"
+          className="md:hidden border-t border-border bg-ivory px-6 py-4 space-y-3 animate-in fade-in duration-200"
         >
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
@@ -237,7 +240,7 @@ export function PublicHeader({
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  "block py-2.5 font-sans text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-midnight rounded-[2px]",
+                  "block py-2.5 font-sans text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron rounded-[4px]",
                   isActive
                     ? "text-midnight font-semibold"
                     : "text-midnight/80 hover:text-midnight"
@@ -247,7 +250,7 @@ export function PublicHeader({
               </Link>
             );
           })}
-          <div className="pt-2 border-t border-[#CFCFCB] space-y-1">
+          <div className="pt-2 border-t border-border space-y-1">
             {isSignedIn && portalHref && portalLabel ? (
               <>
                 <Link
@@ -287,14 +290,15 @@ export function PublicHeader({
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2.5 font-sans text-base font-semibold text-midnight hover:opacity-80"
                 >
-                  Sign in
+                  {BRAND_COPY.nav.signIn}
                 </Link>
                 <Link
                   href="/sign-up"
+                  aria-label={BRAND_COPY.nav.signUpAriaLabel}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2.5 font-sans text-base font-medium text-midnight/80 hover:text-midnight"
+                  className="block py-2.5 px-3 mt-1 text-center rounded-[4px] bg-saffron font-sans text-base font-semibold text-midnight hover:bg-saffron/90"
                 >
-                  Sign up
+                  {BRAND_COPY.nav.signUp}
                 </Link>
               </>
             )}

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button, Label, PasswordInput } from "@/components/ui";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import { updatePassword } from "../actions";
 
 /**
@@ -36,11 +37,11 @@ export default function ResetPasswordPage() {
     <div className="space-y-6 w-full text-left">
       {/* Title */}
       <div className="space-y-1.5">
-        <h1 className="font-display text-[28px] sm:text-[32px] leading-tight font-normal text-midnight">
-          Choose a new password
+        <h1 className="font-display text-[28px] sm:text-[34px] leading-tight font-normal text-midnight">
+          {BRAND_COPY.auth.resetPassword.heading}
         </h1>
         <p className="font-sans text-xs text-slate">
-          You will stay signed in after saving it.
+          {BRAND_COPY.auth.resetPassword.subheading}
         </p>
       </div>
 

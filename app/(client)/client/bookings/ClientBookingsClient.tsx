@@ -7,6 +7,7 @@ import { VerifiedBadge } from "@/components/brand";
 import { BookingCancelDialog } from "@/components/booking/BookingCancelDialog";
 import { EmptyState, PackageRow } from "@/components/patterns";
 import { Button, Card, Chip, Stepper, Toast } from "@/components/ui";
+import { BRAND_COPY } from "@/lib/brand/copy";
 import {
   acceptPhotographerProposal,
   transitionBookingStatus,
@@ -222,8 +223,8 @@ export function ClientBookingsClient({
 
         {activeBookings.length === 0 ? (
           <EmptyState
-            message="You have no active bookings right now. Browse verified photographers to request a date."
-            actionLabel="Find a photographer"
+            message={BRAND_COPY.emptyStates.noBookingsClient}
+            actionLabel={BRAND_COPY.closingCta.primaryButton}
             onAction={() => router.push("/photographers")}
           />
         ) : (

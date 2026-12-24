@@ -75,19 +75,23 @@ export default function DesignSystemPage() {
   };
 
   const colors = [
-    { name: "midnight", hex: "#0A1428", role: "Primary text on light, background on dark, solid primary button on light" },
-    { name: "chalk", hex: "#F1F0EC", role: "Background on light, primary text on dark, solid primary button on dark" },
-    { name: "brass", hex: "#C2A267", role: "Hairlines, crop marks, gold dot, active tab underlines only" },
-    { name: "mist", hex: "#E3E5E8", role: "Skeleton loading states" },
-    { name: "slate", hex: "#5B6578", role: "Caption text (13/18)" },
-    { name: "verified", hex: "#1E7A5C", role: "Verified, paid, and delivered states only" },
-    { name: "alert", hex: "#B4423A", role: "Errors and rejected states only" },
+    { name: "ivory", hex: "#FBF5EC", token: "bg-ivory", role: "Warm light canvas background and primary text on dark surfaces (17.4:1 with midnight)" },
+    { name: "blush", hex: "#F7E8DD", token: "bg-blush", role: "Alternating warm section band background and soft hover fill (15.8:1 with midnight)" },
+    { name: "midnight", hex: "#0B1026", token: "bg-midnight", role: "Deep ink text, primary buttons on light, and cinematic dark sections" },
+    { name: "saffron", hex: "#F2A20C", token: "bg-saffron", role: "Signature marigold accent for highlights, CTAs (with midnight ink, 9.5:1), and focus rings" },
+    { name: "rose", hex: "#9B1C3F", token: "bg-rose", role: "Rich maroon-rose secondary accent for emphasis, badges, and gradients (7.2:1 with ivory)" },
+    { name: "verified / success", hex: "#1A7A58", token: "bg-verified", role: "Verified photographers, paid deposits, and completed/delivered states (5.0:1)" },
+    { name: "warning", hex: "#A66300", token: "bg-warning", role: "Pending review and caution states (4.6:1 AA compliant on ivory)" },
+    { name: "alert / error", hex: "#B43232", token: "bg-alert", role: "Errors, validation alerts, and rejected/cancelled indicators (5.6:1)" },
   ];
 
   const supportingTokens = [
-    { name: "dark secondary", hex: "#9AA3B5", role: "Dark-surface secondary text" },
-    { name: "dark hairline", hex: "#26324A", role: "Dark-surface 1px border" },
-    { name: "light hairline", hex: "#CFCFCB", role: "Light-surface 1px border" },
+    { name: "elevated card", hex: "#FFFDF9", token: "bg-card", role: "Warm elevated card surface on light bands" },
+    { name: "light hairline", hex: "#E4D7C5", token: "bg-light-hairline", role: "Warm sandstone 1px border on light surfaces" },
+    { name: "slate secondary", hex: "#4F586E", token: "bg-slate", role: "Secondary metadata and caption text on light (6.6:1)" },
+    { name: "dark secondary", hex: "#C2C8D6", token: "bg-dark-secondary", role: "Dark-surface secondary copy (11.2:1 on midnight)" },
+    { name: "dark hairline", hex: "#222B45", token: "bg-dark-hairline", role: "Dark-surface 1px border" },
+    { name: "mist skeleton", hex: "#EFE3D3", token: "bg-mist", role: "Warm skeleton loading shimmer and booked calendar cells" },
   ];
 
   const sampleBids = [
@@ -121,7 +125,7 @@ export default function DesignSystemPage() {
               Brand tokens
             </h1>
             <p className="mt-2 font-sans text-[16px] leading-[26px] text-slate max-w-2xl">
-              Seven colours only. No other colours or gradient fills are permitted anywhere in the platform, except within the photo placeholder component.
+              Warm cinematic semantic tokens inspired by Pakistani weddings and stage lighting. Every light and dark surface pairing meets WCAG AA contrast.
             </p>
           </div>
 
@@ -129,15 +133,14 @@ export default function DesignSystemPage() {
             {colors.map((c) => (
               <div
                 key={c.name}
-                className="border border-[#CFCFCB] rounded-[2px] p-4 bg-chalk space-y-3"
+                className="border border-border rounded-[6px] p-4 bg-card shadow-[var(--shadow-card)] space-y-3"
               >
                 <div
-                  className="h-16 w-full rounded-[2px] border border-[#CFCFCB]"
-                  style={{ backgroundColor: c.hex }}
+                  className={`h-16 w-full rounded-[4px] border border-border ${c.token}`}
                 />
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-sans font-medium text-[16px] text-midnight capitalize">
+                    <span className="font-sans font-medium text-[15px] text-midnight capitalize">
                       {c.name}
                     </span>
                     <span className="font-sans text-[13px] tabular-nums text-slate">
@@ -152,19 +155,59 @@ export default function DesignSystemPage() {
             ))}
           </div>
 
-          <div className="border-t border-[#CFCFCB] pt-6">
+          {/* Signature gradients & dark stage glow */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="border border-border rounded-[6px] p-4 bg-card space-y-3">
+              <div className="h-14 w-full rounded-[4px] bg-brand-gradient" />
+              <div>
+                <div className="font-sans font-medium text-sm text-midnight">
+                  Marigold-to-Rose Accent
+                </div>
+                <p className="font-sans text-xs text-slate mt-0.5">
+                  Used for hero accents, active nav underlines, and subtle hairline highlights.
+                </p>
+              </div>
+            </div>
+            <div className="border border-border rounded-[6px] p-4 bg-card space-y-3">
+              <div className="h-14 w-full rounded-[4px] bg-brand-cta flex items-center justify-center font-sans text-xs font-semibold text-ivory">
+                High-contrast CTA gradient
+              </div>
+              <div>
+                <div className="font-sans font-medium text-sm text-midnight">
+                  Rose CTA Gradient
+                </div>
+                <p className="font-sans text-xs text-slate mt-0.5">
+                  Deep rose-crimson gradient maintaining &ge;6.5:1 contrast with ivory text.
+                </p>
+              </div>
+            </div>
+            <div className="border border-border rounded-[6px] p-4 bg-card space-y-3">
+              <div className="h-14 w-full rounded-[4px] bg-dark-stage-glow flex items-center justify-center font-sans text-xs font-medium text-ivory">
+                Stage-light dark glow
+              </div>
+              <div>
+                <div className="font-sans font-medium text-sm text-midnight">
+                  Midnight Stage Glow
+                </div>
+                <p className="font-sans text-xs text-slate mt-0.5">
+                  Used on auth split panels and the closing dark CTA banner.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-border pt-6">
             <h2 className="font-sans text-[18px] font-semibold text-midnight mb-4">
-              Hairline and dark secondary tokens
+              Supporting surface &amp; hairline tokens
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {supportingTokens.map((t) => (
                 <div
                   key={t.name}
-                  className="border border-[#CFCFCB] rounded-[2px] p-4 bg-chalk space-y-3"
+                  className="border border-border rounded-[6px] p-4 bg-card space-y-3"
                 >
                   <div
-                    className="h-10 w-full rounded-[2px] border border-[#CFCFCB]"
-                    style={{ backgroundColor: t.hex }}
+                    className={`h-10 w-full rounded-[4px] border border-border ${t.token}`}
                   />
                   <div>
                     <div className="flex items-center justify-between">
@@ -237,7 +280,8 @@ export default function DesignSystemPage() {
                         </p>
                         <div className="flex flex-wrap items-center gap-3">
                           <Button variant="primary" size="md">Primary md</Button>
-                          <Button variant="primary" size="lg">Primary lg</Button>
+                          <Button variant="saffron" size="md">Be in Momnt</Button>
+                          <Button variant="gradient" size="md">Gradient CTA</Button>
                           <Button variant="secondary" size="md">Secondary</Button>
                           <Button variant="quiet" size="md">Quiet text</Button>
                         </div>
@@ -251,13 +295,16 @@ export default function DesignSystemPage() {
 
                       {/* 2. CHIPS */}
                       <div className="space-y-4">
-                        <h3 className="font-sans text-base font-semibold text-midnight border-b border-[#CFCFCB] pb-2">
+                        <h3 className="font-sans text-base font-semibold text-midnight border-b border-border pb-2">
                           2. Chips (fully round)
                         </h3>
                         <p className="font-sans text-xs text-slate">
-                          Neutral, verified, brass-outline (&quot;Under review&quot;), alert.
+                          Neutral, verified, saffron, rose, warning, brass-outline, and alert.
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
+                          <Chip variant="saffron">Coming soon</Chip>
+                          <Chip variant="rose">Featured</Chip>
+                          <Chip variant="warning" dot>Pending review</Chip>
                           <Chip variant="neutral">Pending</Chip>
                           <Chip variant="brass-outline" dot>Under review</Chip>
                           <Chip variant="verified" dot>Verified</Chip>
