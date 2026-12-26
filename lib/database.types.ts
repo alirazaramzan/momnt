@@ -842,6 +842,42 @@ export type Database = {
           gigs_in_progress: number
         }[]
       }
+      admin_get_user_email: { Args: { p_user_id: string }; Returns: string }
+      admin_list_users: {
+        Args: {
+          p_page?: number
+          p_page_size?: number
+          p_role?: string
+          p_search?: string
+          p_sort?: string
+          p_verification_status?: string
+        }
+        Returns: {
+          avatar_url: string
+          business_name: string
+          city: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          latest_verification_request_id: string
+          role: Database["public"]["Enums"]["user_role"]
+          total_count: number
+          verification_decision: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+        }[]
+      }
+      admin_user_role_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_count: number
+          agency_count: number
+          all_count: number
+          client_count: number
+          photographer_count: number
+          vendor_count: number
+        }[]
+      }
       award_gig_bid: {
         Args: { p_actor_id: string; p_bid_id: string; p_gig_id: string }
         Returns: {
