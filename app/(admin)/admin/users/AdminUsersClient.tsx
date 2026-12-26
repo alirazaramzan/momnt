@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useEffect, useState, useTransition } from "react";
+import React, { useCallback, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { EmptyState } from "@/components/patterns";
+import {
+  EmptyState,
+  SearchSuggestInput,
+  type SearchSuggestionItem,
+} from "@/components/patterns";
 import {
   Avatar,
   Button,
   Card,
   Chip,
-  Input,
   Label,
   Select,
   Tabs,
@@ -79,6 +82,19 @@ export function AdminUsersClient({
     });
   };
 
+  const fetchUserSuggestions = useCallback(
+    async (query: string, signal: AbortSignal): Promise<SearchSuggestionItem[]> => {
+      const res = await fetch(
+        `/api/admin/suggestions?scope=users&q=${encodeURIComponent(query)}`,
+        { signal }
+      );
+      if (!res.ok) return [];
+      const data = (await res.json()) as { items?: SearchSuggestionItem[] };
+      return data.items ?? [];
+    },
+    []
+  );
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     navigateWithFilters({ q: searchInput.trim(), page: 1 });
@@ -143,11 +159,21 @@ export function AdminUsersClient({
               >
                 <div className="flex-1 space-y-1">
                   <Label htmlFor="admin-users-search">Search</Label>
-                  <Input
+                  <SearchSuggestInput
                     id="admin-users-search"
-                    type="search"
                     value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
+                    onChange={setSearchInput}
+                    fetchSuggestions={fetchUserSuggestions}
+                    onSelectSuggestion={(suggestion) => {
+                      if (suggestion.href) {
+                        router.push(suggestion.href);
+                      } else {
+                        navigateWithFilters({
+                          q: suggestion.value ?? suggestion.label,
+                          page: 1,
+                        });
+                      }
+                    }}
                     placeholder="Name, business name, or email"
                   />
                 </div>

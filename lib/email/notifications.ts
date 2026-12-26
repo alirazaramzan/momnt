@@ -14,6 +14,7 @@ import {
   emailVerificationNoteTemplate,
   gigAwardOutcomeTemplate,
   gigBidReceivedTemplate,
+  gigClosedByAdminTemplate,
   gigOwnerMessageTemplate,
   verificationStatusChangedTemplate,
   type UserRole,
@@ -656,4 +657,56 @@ export async function sendGigOwnerMessage(
       href: `/photographer/gigs/${params.gigId}`,
     },
   });
+}
+
+// ---------------------------------------------------------------------------
+// 8. Gig closed by admin emails (notifications already inserted in SQL tx)
+// ---------------------------------------------------------------------------
+
+export interface AdminGigClosedEmailsParams {
+  gigId: string;
+  gigTitle: string;
+  clientId: string | null;
+  rejectedPhotographerIds: string[];
+  reason: string;
+}
+
+export async function sendAdminGigClosedEmails(
+  params: AdminGigClosedEmailsParams
+): Promise<void> {
+  const recipients: Array<{ userId: string; role: "owner" | "bidder" }> = [];
+  if (params.clientId) {
+    recipients.push({ userId: params.clientId, role: "owner" });
+  }
+  for (const photographerId of params.rejectedPhotographerIds) {
+    recipients.push({ userId: photographerId, role: "bidder" });
+  }
+
+  await Promise.allSettled(
+    recipients.map(async ({ userId, role }) => {
+      const contact = await resolveUserContact(userId);
+      if (!contact.email) return;
+
+      const rendered = gigClosedByAdminTemplate({
+        recipientName: contact.fullName,
+        recipientRole: role,
+        gigId: params.gigId,
+        gigTitle: params.gigTitle,
+        reason: params.reason,
+      });
+
+      await sendEmail({
+        to: contact.email,
+        subject: rendered.subject,
+        html: rendered.html,
+        text: rendered.text,
+      });
+    })
+  );
+}
+
+export function notifyAdminGigClosedEmails(
+  params: AdminGigClosedEmailsParams
+): void {
+  runNonBlocking(() => sendAdminGigClosedEmails(params));
 }

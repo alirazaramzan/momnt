@@ -856,7 +856,28 @@ export type Database = {
           shoot_done_count: number
         }[]
       }
+      admin_close_gig: {
+        Args: { p_gig_id: string; p_reason: string }
+        Returns: {
+          client_id: string
+          gig_id: string
+          gig_title: string
+          reason: string
+          rejected_bid_count: number
+          rejected_photographer_ids: string[]
+        }[]
+      }
       admin_get_user_email: { Args: { p_user_id: string }; Returns: string }
+      admin_gig_status_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          all_count: number
+          awarded_count: number
+          closed_count: number
+          expired_count: number
+          open_count: number
+        }[]
+      }
       admin_list_bookings: {
         Args: {
           p_date_from?: string
@@ -884,6 +905,33 @@ export type Database = {
           photographer_name: string
           source_gig_id: string
           status: Database["public"]["Enums"]["booking_status"]
+          total_count: number
+        }[]
+      }
+      admin_list_gigs: {
+        Args: {
+          p_city?: string
+          p_event_type?: string
+          p_page?: number
+          p_page_size?: number
+          p_search?: string
+          p_status?: string
+        }
+        Returns: {
+          bid_count: number
+          bid_deadline: string
+          budget_max: number
+          budget_min: number
+          city: string
+          client_id: string
+          created_at: string
+          event_date: string
+          event_type: string
+          id: string
+          poster_business_name: string
+          poster_name: string
+          status: Database["public"]["Enums"]["gig_status"]
+          title: string
           total_count: number
         }[]
       }

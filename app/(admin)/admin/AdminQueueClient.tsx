@@ -2,8 +2,21 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { EmptyState } from "@/components/patterns";
-import { Button, Card, Chip, Tabs, TabsList, TabsTrigger } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import {
+  EmptyState,
+  SearchSuggestInput,
+  type SearchSuggestionItem,
+} from "@/components/patterns";
+import {
+  Button,
+  Card,
+  Chip,
+  Label,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui";
 import type {
   AdminQueueData,
   AdminQueueItem,
@@ -50,14 +63,46 @@ function defaultTabForQueue(counts: AdminQueueData["counts"]): QueueStatusTab {
 }
 
 export function AdminQueueClient({ initial }: { initial: AdminQueueData }) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<QueueStatusTab>(() =>
     defaultTabForQueue(initial.counts)
   );
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const queueSuggestions = useMemo<SearchSuggestionItem[]>(() => {
+    return initial.items.map((item) => {
+      const chip = categoryChip(item.queueCategory);
+      return {
+        id: item.id,
+        label: item.applicantName,
+        sublabel: [
+          item.city ?? "City not set",
+          item.specializations.slice(0, 2).join(", "),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        badge: chip.label,
+        value: item.applicantName,
+        href: `/admin/verification/${item.id}`,
+      };
+    });
+  }, [initial.items]);
 
   const filteredItems = useMemo(() => {
-    if (activeTab === "all") return initial.items;
-    return initial.items.filter((item) => item.queueCategory === activeTab);
-  }, [activeTab, initial.items]);
+    const byTab =
+      activeTab === "all"
+        ? initial.items
+        : initial.items.filter((item) => item.queueCategory === activeTab);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return byTab;
+    return byTab.filter((item) => {
+      return (
+        item.applicantName.toLowerCase().includes(q) ||
+        (item.city ?? "").toLowerCase().includes(q) ||
+        item.specializations.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [activeTab, initial.items, searchQuery]);
 
   const openCount = initial.counts.pending + initial.counts.under_review;
 
@@ -95,17 +140,59 @@ export function AdminQueueClient({ initial }: { initial: AdminQueueData }) {
           <TabsTrigger value="all">All ({initial.counts.all})</TabsTrigger>
         </TabsList>
 
-        <div className="pt-4">
+        <div className="pt-4 space-y-4">
+          <Card className="p-4">
+            <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
+              <div className="flex-1 space-y-1">
+                <Label htmlFor="admin-queue-search">Search</Label>
+                <SearchSuggestInput
+                  id="admin-queue-search"
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  staticSuggestions={queueSuggestions}
+                  onSelectSuggestion={(suggestion) => {
+                    if (suggestion.href) {
+                      router.push(suggestion.href);
+                    }
+                  }}
+                  placeholder="Applicant name, city, or specialisation"
+                />
+              </div>
+              {searchQuery.trim() && (
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="md"
+                  onClick={() => setSearchQuery("")}
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+          </Card>
+
           {filteredItems.length === 0 ? (
             <EmptyState
               message={
-                activeTab === "all"
+                searchQuery.trim()
+                  ? "No verification requests match that search."
+                  : activeTab === "all"
                   ? "No verification requests have been submitted yet."
                   : `No verification requests in "${activeTab.replaceAll("_", " ")}".`
               }
-              actionLabel={activeTab !== "all" ? "View all requests" : undefined}
+              actionLabel={
+                searchQuery.trim()
+                  ? "Clear search"
+                  : activeTab !== "all"
+                  ? "View all requests"
+                  : undefined
+              }
               onAction={
-                activeTab !== "all" ? () => setActiveTab("all") : undefined
+                searchQuery.trim()
+                  ? () => setSearchQuery("")
+                  : activeTab !== "all"
+                  ? () => setActiveTab("all")
+                  : undefined
               }
             />
           ) : (

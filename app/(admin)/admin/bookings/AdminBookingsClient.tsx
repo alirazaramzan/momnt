@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { EmptyState } from "@/components/patterns";
+import {
+  EmptyState,
+  SearchSuggestInput,
+  type SearchSuggestionItem,
+} from "@/components/patterns";
 import {
   Button,
   Card,
@@ -76,6 +80,19 @@ export function AdminBookingsClient({
     });
   };
 
+  const fetchBookingSuggestions = useCallback(
+    async (query: string, signal: AbortSignal): Promise<SearchSuggestionItem[]> => {
+      const res = await fetch(
+        `/api/admin/suggestions?scope=bookings&q=${encodeURIComponent(query)}`,
+        { signal }
+      );
+      if (!res.ok) return [];
+      const data = (await res.json()) as { items?: SearchSuggestionItem[] };
+      return data.items ?? [];
+    },
+    []
+  );
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     navigateWithFilters({ q: searchInput.trim(), page: 1 });
@@ -137,11 +154,21 @@ export function AdminBookingsClient({
               >
                 <div className="flex-1 space-y-1">
                   <Label htmlFor="admin-bookings-search">Search</Label>
-                  <Input
+                  <SearchSuggestInput
                     id="admin-bookings-search"
-                    type="search"
                     value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
+                    onChange={setSearchInput}
+                    fetchSuggestions={fetchBookingSuggestions}
+                    onSelectSuggestion={(suggestion) => {
+                      if (suggestion.href) {
+                        router.push(suggestion.href);
+                      } else {
+                        navigateWithFilters({
+                          q: suggestion.value ?? suggestion.label,
+                          page: 1,
+                        });
+                      }
+                    }}
                     placeholder="Client or photographer name"
                   />
                 </div>

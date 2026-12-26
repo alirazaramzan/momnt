@@ -5,3 +5,4 @@ export * from "./PhotographerCard";
 export * from "./FormField";
 export * from "./EmptyState";
 export * from "./SectionHeader";
+export * from "./SearchSuggestInput";

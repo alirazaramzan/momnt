@@ -18,6 +18,10 @@ import {
 import { PhotoPlaceholder, VerifiedBadge } from "@/components/brand";
 import { LocalImageSlot } from "@/components/brand/LocalImageSlot";
 import { Reveal } from "@/components/brand/Reveal";
+import {
+  SearchSuggestInput,
+  type SearchSuggestionItem,
+} from "@/components/patterns";
 import { Button, Card, Chip } from "@/components/ui";
 import {
   buildHomeSearchDestination,
@@ -53,6 +57,29 @@ export interface HomePageClientProps {
 }
 
 const TRUST_ICONS = [ShieldCheck, Tag, CalendarCheck] as const;
+
+const HOME_CITY_SUGGESTIONS: readonly SearchSuggestionItem[] = [
+  { id: "city-karachi", label: "Karachi", sublabel: "Sindh" },
+  { id: "city-lahore", label: "Lahore", sublabel: "Punjab" },
+  { id: "city-islamabad", label: "Islamabad", sublabel: "Federal Capital" },
+  { id: "city-rawalpindi", label: "Rawalpindi", sublabel: "Punjab" },
+  { id: "city-faisalabad", label: "Faisalabad", sublabel: "Punjab" },
+  { id: "city-multan", label: "Multan", sublabel: "Punjab" },
+  { id: "city-peshawar", label: "Peshawar", sublabel: "Khyber Pakhtunkhwa" },
+  { id: "city-quetta", label: "Quetta", sublabel: "Balochistan" },
+];
+
+const HOME_EVENT_SUGGESTIONS: readonly SearchSuggestionItem[] = [
+  { id: "event-weddings", label: "Weddings", sublabel: "Full wedding coverage" },
+  { id: "event-mehndi", label: "Mehndi", sublabel: "Evening & traditional" },
+  { id: "event-barat", label: "Barat", sublabel: "Ceremony & family" },
+  { id: "event-walima", label: "Walima", sublabel: "Reception portraits" },
+  { id: "event-nikah", label: "Nikah", sublabel: "Intimate ceremony" },
+  { id: "event-portraits", label: "Portraits", sublabel: "Couples & studio" },
+  { id: "event-editorial", label: "Editorial", sublabel: "Fashion & lookbooks" },
+  { id: "event-corporate", label: "Corporate", sublabel: "Conferences & brand events" },
+  { id: "event-traditional", label: "Traditional events", sublabel: "Dholki & milestones" },
+];
 
 export function HomePageClient({
   signedIn,
@@ -178,10 +205,10 @@ export function HomePageClient({
                 role="search"
                 aria-label="Search photographers"
                 data-search-gated={signedIn ? "false" : "true"}
-                className="w-full bg-card border border-border rounded-[6px] shadow-[var(--shadow-card-hover)] grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] divide-y md:divide-y-0 md:divide-x divide-border overflow-hidden"
+                className="w-full bg-card border border-border rounded-[6px] shadow-[var(--shadow-card-hover)] grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] divide-y md:divide-y-0 md:divide-x divide-border overflow-visible"
               >
                 {/* City */}
-                <div className="px-4 py-3 flex items-center gap-2.5 focus-within:bg-blush/45 transition-colors">
+                <div className="px-4 py-3 flex items-center gap-2.5 focus-within:bg-blush/45 transition-colors rounded-t-[5px] md:rounded-tr-none md:rounded-l-[5px]">
                   <MapPin
                     className="size-4 text-saffron-deep shrink-0 stroke-[1.75]"
                     aria-hidden="true"
@@ -193,14 +220,18 @@ export function HomePageClient({
                     >
                       City
                     </label>
-                    <input
+                    <SearchSuggestInput
                       id="search-city"
                       name="city"
                       type="text"
+                      bare
+                      showOnEmptyFocus
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
+                      onChange={setCity}
+                      staticSuggestions={HOME_CITY_SUGGESTIONS}
                       placeholder="Karachi"
-                      className="w-full bg-transparent font-sans text-sm font-semibold text-midnight placeholder:text-slate/70 focus:outline-none"
+                      inputClassName="w-full bg-transparent font-sans text-sm font-semibold text-midnight placeholder:text-slate/70 focus:outline-none"
+                      dropdownClassName="mt-3"
                     />
                   </div>
                 </div>
@@ -218,14 +249,18 @@ export function HomePageClient({
                     >
                       Event
                     </label>
-                    <input
+                    <SearchSuggestInput
                       id="search-event"
                       name="event"
                       type="text"
+                      bare
+                      showOnEmptyFocus
                       value={event}
-                      onChange={(e) => setEvent(e.target.value)}
+                      onChange={setEvent}
+                      staticSuggestions={HOME_EVENT_SUGGESTIONS}
                       placeholder="Weddings"
-                      className="w-full bg-transparent font-sans text-sm font-semibold text-midnight placeholder:text-slate/70 focus:outline-none"
+                      inputClassName="w-full bg-transparent font-sans text-sm font-semibold text-midnight placeholder:text-slate/70 focus:outline-none"
+                      dropdownClassName="mt-3"
                     />
                   </div>
                 </div>
@@ -257,7 +292,7 @@ export function HomePageClient({
                 {/* Submit CTA */}
                 <button
                   type="submit"
-                  className="bg-midnight text-ivory hover:bg-midnight/92 font-sans font-semibold text-sm px-6 py-3.5 md:py-0 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-saffron whitespace-nowrap"
+                  className="bg-midnight text-ivory hover:bg-midnight/92 font-sans font-semibold text-sm px-6 py-3.5 md:py-0 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-saffron whitespace-nowrap rounded-b-[5px] md:rounded-bl-none md:rounded-r-[5px]"
                 >
                   <Search className="size-4 stroke-[1.75] text-saffron" aria-hidden="true" />
                   <span>{BRAND_COPY.hero.searchButton}</span>

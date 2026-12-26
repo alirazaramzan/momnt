@@ -780,3 +780,60 @@ export function gigOwnerMessageTemplate(
 
   return { subject, html, text };
 }
+
+// ---------------------------------------------------------------------------
+// 8. Gig closed by admin (sent to gig owner and affected bidders)
+// ---------------------------------------------------------------------------
+
+export interface GigClosedByAdminInput {
+  recipientName?: string | null;
+  recipientRole: "owner" | "bidder";
+  gigId: string;
+  gigTitle: string;
+  reason: string;
+}
+
+export function gigClosedByAdminTemplate(
+  input: GigClosedByAdminInput
+): RenderedEmailTemplate {
+  const greeting = input.recipientName?.trim()
+    ? `Hi ${input.recipientName.trim()},`
+    : "Hello,";
+  const targetPath =
+    input.recipientRole === "owner"
+      ? `/client/gigs/${input.gigId}`
+      : "/photographer/bids";
+  const targetUrl = buildAbsoluteUrl(targetPath);
+
+  const subject = `Gig closed: ${input.gigTitle}`;
+  const intro =
+    input.recipientRole === "owner"
+      ? `${greeting} Your gig "${input.gigTitle}" was closed by a Momnt admin and any pending bids were closed.`
+      : `${greeting} The gig "${input.gigTitle}" you bid on was closed by a Momnt admin and pending bids were closed.`;
+
+  const html = renderEmailLayout({
+    eyebrow: "Gig moderation",
+    heading: "Gig closed by Momnt",
+    badge: { label: "Closed", tone: "alert" },
+    intro,
+    rows: [{ label: "Gig", value: input.gigTitle }],
+    note: { label: "Reason", body: input.reason },
+    cta: {
+      label: input.recipientRole === "owner" ? "View gig" : "View my bids",
+      href: targetPath,
+    },
+  });
+
+  const text = [
+    "Gig closed by Momnt",
+    "",
+    intro,
+    "",
+    `Gig: ${input.gigTitle}`,
+    `Reason: ${input.reason}`,
+    "",
+    `Open Momnt: ${targetUrl}`,
+  ].join("\n");
+
+  return { subject, html, text };
+}
