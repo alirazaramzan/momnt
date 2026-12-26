@@ -2,19 +2,19 @@ import type { Database } from "@/lib/database.types";
 
 export type DbBookingStatus = Database["public"]["Enums"]["booking_status"];
 
-export type BookingActorRole = "client" | "photographer";
+export type BookingActorRole = "client" | "photographer" | "admin";
 
 /**
  * Single source of truth for booking status transitions in Momnt.
  * Mirrors `public.enforce_booking_update()` in
- * `supabase/migrations/0007_availability_and_bookings.sql`.
+ * `supabase/migrations/0017_admin_bookings.sql`.
  *
  * Main forward flow:
  *   requested -> accepted -> deposit_paid (mock) -> shoot_done -> delivered -> completed
  *
  * Terminal branch states:
  *   rejected  (photographer declines a requested booking)
- *   cancelled (client cancels requested/accepted/deposit_paid, or photographer cancels accepted/deposit_paid)
+ *   cancelled (client or admin cancels requested/accepted/deposit_paid, or photographer cancels accepted/deposit_paid)
  */
 
 export interface TransitionRule {
@@ -43,7 +43,7 @@ export const BOOKING_TRANSITION_RULES: readonly TransitionRule[] = [
   {
     from: "requested",
     to: "cancelled",
-    allowedBy: ["client"],
+    allowedBy: ["client", "admin"],
     actionLabel: "Cancel request",
     description: "Withdraw this booking request before it is accepted.",
   },
@@ -57,7 +57,7 @@ export const BOOKING_TRANSITION_RULES: readonly TransitionRule[] = [
   {
     from: "accepted",
     to: "cancelled",
-    allowedBy: ["client", "photographer"],
+    allowedBy: ["client", "photographer", "admin"],
     actionLabel: "Cancel booking",
     description: "Cancel this accepted booking and release the calendar date.",
   },
@@ -71,7 +71,7 @@ export const BOOKING_TRANSITION_RULES: readonly TransitionRule[] = [
   {
     from: "deposit_paid",
     to: "cancelled",
-    allowedBy: ["client", "photographer"],
+    allowedBy: ["client", "photographer", "admin"],
     actionLabel: "Cancel booking",
     description: "Cancel this booking and release the calendar date.",
   },
@@ -151,13 +151,27 @@ export function validateBookingTransition(params: {
     return {
       valid: false,
       error:
-        actor === "client"
+        actor === "admin"
+          ? "Admins can only cancel bookings that have not started yet."
+          : actor === "client"
           ? "Only the photographer can make this status update."
           : "Only the client can make this status update.",
     };
   }
 
   return { valid: true, rule };
+}
+
+/**
+ * Returns true when an admin is allowed to cancel a booking in `currentStatus`.
+ * Derived strictly from `validateBookingTransition` (requested, accepted, deposit_paid).
+ */
+export function canAdminCancelBooking(currentStatus: DbBookingStatus): boolean {
+  return validateBookingTransition({
+    from: currentStatus,
+    to: "cancelled",
+    actor: "admin",
+  }).valid;
 }
 
 /**

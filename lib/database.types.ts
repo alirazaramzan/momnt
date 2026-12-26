@@ -842,7 +842,51 @@ export type Database = {
           gigs_in_progress: number
         }[]
       }
+      admin_booking_status_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_count: number
+          all_count: number
+          cancelled_count: number
+          completed_count: number
+          delivered_count: number
+          deposit_paid_count: number
+          rejected_count: number
+          requested_count: number
+          shoot_done_count: number
+        }[]
+      }
       admin_get_user_email: { Args: { p_user_id: string }; Returns: string }
+      admin_list_bookings: {
+        Args: {
+          p_date_from?: string
+          p_date_to?: string
+          p_page?: number
+          p_page_size?: number
+          p_search?: string
+          p_status?: string
+        }
+        Returns: {
+          budget: number
+          client_business_name: string
+          client_id: string
+          client_name: string
+          created_at: string
+          deposit_amount: number
+          event_date: string
+          event_type: string
+          id: string
+          location: string
+          package_id: string
+          package_name: string
+          package_price: number
+          photographer_id: string
+          photographer_name: string
+          source_gig_id: string
+          status: Database["public"]["Enums"]["booking_status"]
+          total_count: number
+        }[]
+      }
       admin_list_users: {
         Args: {
           p_page?: number

@@ -406,7 +406,7 @@ export function bookingDecisionTemplate(
 export interface BookingCancelledInput {
   recipientName?: string | null;
   cancelledByName: string;
-  cancelledByRole: "client" | "photographer";
+  cancelledByRole: "client" | "photographer" | "admin";
   eventType: string;
   eventDate: string;
   location: string;
@@ -422,7 +422,11 @@ export function bookingCancelledTemplate(
     : "Hello,";
   const bookingsUrl = buildAbsoluteUrl(input.bookingsPath);
   const roleLabel =
-    input.cancelledByRole === "photographer" ? "photographer" : "client";
+    input.cancelledByRole === "admin"
+      ? "Momnt admin"
+      : input.cancelledByRole === "photographer"
+      ? "photographer"
+      : "client";
 
   const subject = `Booking cancelled: ${input.eventType} on ${input.eventDate}`;
   const intro = `${greeting} ${input.cancelledByName} (${roleLabel}) cancelled the ${input.eventType} booking scheduled for ${input.eventDate}. Any calendar hold for this date has been released.`;

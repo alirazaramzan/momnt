@@ -259,7 +259,8 @@ export interface BookingCancelledParams {
   bookingId: string;
   recipientUserId: string;
   cancelledByUserId: string;
-  cancelledByRole: "client" | "photographer";
+  cancelledByRole: "client" | "photographer" | "admin";
+  recipientRole?: "client" | "photographer";
   eventType: string;
   eventDate: string;
   location: string;
@@ -276,12 +277,17 @@ export async function sendBookingCancelled(
 
   const cancelledByName =
     actorContact.fullName?.trim() ||
-    (params.cancelledByRole === "photographer" ? "Your photographer" : "The client");
+    (params.cancelledByRole === "admin"
+      ? "Momnt admin"
+      : params.cancelledByRole === "photographer"
+      ? "Your photographer"
+      : "The client");
 
+  const targetRole =
+    params.recipientRole ??
+    (params.cancelledByRole === "photographer" ? "client" : "photographer");
   const bookingsPath =
-    params.cancelledByRole === "photographer"
-      ? "/client/bookings"
-      : "/photographer/projects";
+    targetRole === "client" ? "/client/bookings" : "/photographer/projects";
 
   const rendered = bookingCancelledTemplate({
     recipientName: recipientContact.fullName,
@@ -319,6 +325,68 @@ export async function sendBookingCancelled(
 
 export function notifyBookingCancelled(params: BookingCancelledParams): void {
   runNonBlocking(() => sendBookingCancelled(params));
+}
+
+export interface AdminBookingCancelledParams {
+  bookingId: string;
+  clientId: string | null;
+  photographerId: string | null;
+  adminUserId: string;
+  eventType: string;
+  eventDate: string;
+  location: string;
+  reason: string;
+}
+
+/**
+ * Sends cancellation emails and creates in-app notification rows for BOTH
+ * the client and the photographer when an admin cancels a booking.
+ */
+export async function sendAdminBookingCancelled(
+  params: AdminBookingCancelledParams
+): Promise<void> {
+  const tasks: Array<Promise<SendAndNotifyResult>> = [];
+
+  if (params.clientId) {
+    tasks.push(
+      sendBookingCancelled({
+        bookingId: params.bookingId,
+        recipientUserId: params.clientId,
+        cancelledByUserId: params.adminUserId,
+        cancelledByRole: "admin",
+        recipientRole: "client",
+        eventType: params.eventType,
+        eventDate: params.eventDate,
+        location: params.location,
+        reason: params.reason,
+      })
+    );
+  }
+
+  if (params.photographerId) {
+    tasks.push(
+      sendBookingCancelled({
+        bookingId: params.bookingId,
+        recipientUserId: params.photographerId,
+        cancelledByUserId: params.adminUserId,
+        cancelledByRole: "admin",
+        recipientRole: "photographer",
+        eventType: params.eventType,
+        eventDate: params.eventDate,
+        location: params.location,
+        reason: params.reason,
+      })
+    );
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+/** Non-blocking wrapper so email/notification failures never block admin cancellation. */
+export function notifyAdminBookingCancelled(
+  params: AdminBookingCancelledParams
+): void {
+  runNonBlocking(() => sendAdminBookingCancelled(params));
 }
 
 // ---------------------------------------------------------------------------
